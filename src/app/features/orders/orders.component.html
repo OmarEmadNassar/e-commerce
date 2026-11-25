@@ -1,0 +1,132 @@
+<div class="space-y-7 pb-12">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="mb-3 text-sm text-gray-500"><a routerLink="/home" class="hover:text-emerald-700">Home</a><span class="mx-2">/</span>My Orders</p>
+      <div class="flex items-center gap-4">
+        <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-600 text-xl text-white shadow-md shadow-emerald-600/20">
+          <i class="fa-solid fa-box"></i>
+        </span>
+        <div>
+          <h1 class="text-3xl font-black tracking-tight text-gray-900">My Orders</h1>
+          <p class="mt-1 text-sm text-gray-500">Track and manage your {{ orders().length }} orders</p>
+        </div>
+      </div>
+    </div>
+    <a routerLink="/products" class="mb-1 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:underline">
+      <i class="fa-solid fa-bag-shopping"></i>Continue Shopping
+    </a>
+  </div>
+
+  @if (isLoading()) {
+    <div class="space-y-4">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="h-40 animate-pulse rounded-2xl border border-gray-100 bg-white"></div>
+      }
+    </div>
+  } @else if (errorMessage() && orders().length === 0) {
+    <div role="alert" class="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" (click)="loadOrders()" class="mt-4 font-bold underline">Try again</button>
+    </div>
+  } @else if (orders().length === 0 && !errorMessage()) {
+    <div class="rounded-3xl border border-gray-100 bg-white px-6 py-16 text-center shadow-sm">
+      <span class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50 text-3xl text-emerald-600"><i class="fa-solid fa-box-open"></i></span>
+      <h2 class="mt-5 text-xl font-extrabold text-gray-900">No orders yet</h2>
+      <p class="mt-2 text-sm text-gray-500">Your completed purchases will appear here.</p>
+      <a routerLink="/products" class="mt-6 inline-flex rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700">Start Shopping</a>
+    </div>
+  } @else {
+    @if (errorMessage()) {
+      <p role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ errorMessage() }}</p>
+    }
+    <div class="space-y-4">
+      @for (order of orders(); track order._id) {
+        <article class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+          <div class="flex flex-wrap items-center gap-4 p-4 sm:p-5">
+            <div class="relative h-24 w-24 shrink-0 rounded-2xl border border-gray-100 bg-gray-50 p-2">
+              @if (order.cartItems[0]?.product?.imageCover) {
+                <img [src]="order.cartItems[0].product.imageCover" [alt]="order.cartItems[0].product.title" class="h-full w-full object-contain" />
+              } @else {
+                <span class="flex h-full items-center justify-center text-2xl text-gray-300"><i class="fa-solid fa-box"></i></span>
+              }
+              <span class="absolute -right-2 -top-2 flex h-7 min-w-7 items-center justify-center rounded-full bg-slate-900 px-1 text-xs font-bold text-white">{{ getItemCount(order) }}</span>
+            </div>
+
+            <div class="min-w-[180px] flex-1">
+              <div class="mb-2 flex flex-wrap items-center gap-2">
+                <span [class]="getOrderStatusClass(order)" class="rounded-full px-3 py-1 text-xs font-bold">{{ getOrderStatus(order) }}</span>
+              </div>
+              <h2 class="font-extrabold text-gray-900"># {{ order.id || order._id.slice(-6) }}</h2>
+              <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500">
+                <span><i class="fa-regular fa-calendar mr-1"></i>{{ order.createdAt | date:'mediumDate' }}</span>
+                <span><i class="fa-solid fa-box mr-1"></i>{{ getItemCount(order) }} items</span>
+                @if (order.shippingAddress?.city) {
+                  <span><i class="fa-solid fa-location-dot mr-1"></i>{{ order.shippingAddress?.city }}</span>
+                }
+              </div>
+            </div>
+
+            <div class="flex min-w-[130px] items-center justify-between gap-4 sm:justify-end">
+              <div class="text-right">
+                <p class="text-xl font-black text-gray-900">{{ order.totalOrderPrice | number }}</p>
+                <p class="text-xs text-gray-400">EGP</p>
+              </div>
+              <span class="flex h-10 w-10 items-center justify-center rounded-xl" [class]="order.paymentMethodType === 'card' ? 'bg-purple-50 text-purple-600' : 'bg-gray-100 text-gray-600'" [attr.aria-label]="order.paymentMethodType === 'card' ? 'Card payment' : 'Cash payment'">
+                <i [class]="order.paymentMethodType === 'card' ? 'fa-solid fa-credit-card' : 'fa-solid fa-money-bill-wave'"></i>
+              </span>
+            </div>
+
+            <button type="button" (click)="toggleDetails(order._id)" [attr.aria-expanded]="isExpanded(order._id)" class="ml-auto inline-flex items-center gap-2 rounded-xl bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-emerald-50 hover:text-emerald-700">
+              {{ isExpanded(order._id) ? 'Hide' : 'Details' }}
+              <i [class]="isExpanded(order._id) ? 'fa-solid fa-chevron-up text-xs' : 'fa-solid fa-chevron-down text-xs'"></i>
+            </button>
+          </div>
+
+          @if (isExpanded(order._id)) {
+            <div class="border-t border-gray-100 bg-gray-50/40 p-4 sm:p-5">
+              <h3 class="mb-4 flex items-center gap-2 text-sm font-extrabold text-gray-900">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600"><i class="fa-solid fa-receipt text-xs"></i></span>
+                Order Items
+              </h3>
+              <div class="space-y-3">
+                @for (item of order.cartItems; track item._id) {
+                  <div class="flex items-center justify-between gap-4 rounded-xl border border-gray-100 bg-white p-3">
+                    <div class="flex min-w-0 items-center gap-3">
+                      <div class="h-14 w-14 shrink-0 rounded-xl bg-gray-50 p-1.5">
+                        <img [src]="item.product.imageCover" [alt]="item.product.title" class="h-full w-full object-contain" />
+                      </div>
+                      <div class="min-w-0">
+                        <h4 class="truncate text-sm font-semibold text-gray-900">{{ item.product.title }}</h4>
+                        <p class="mt-1 text-xs text-gray-500">{{ item.count }} × {{ item.price | number }} EGP</p>
+                      </div>
+                    </div>
+                    <span class="shrink-0 text-sm font-extrabold text-gray-900">{{ item.count * item.price | number }} <span class="text-xs font-normal text-gray-400">EGP</span></span>
+                  </div>
+                }
+              </div>
+
+              <div class="mt-4 grid gap-4 md:grid-cols-2">
+                @if (order.shippingAddress) {
+                  <section class="rounded-xl border border-gray-100 bg-white p-4">
+                    <h3 class="mb-3 flex items-center gap-2 text-sm font-bold text-gray-900"><i class="fa-solid fa-location-dot text-blue-600"></i>Delivery Address</h3>
+                    <p class="text-sm text-gray-700">{{ order.shippingAddress.city }}</p>
+                    <p class="mt-1 text-sm text-gray-600">{{ order.shippingAddress.details }}</p>
+                    <p class="mt-3 text-sm text-gray-600"><i class="fa-solid fa-phone mr-2"></i>{{ order.shippingAddress.phone }}</p>
+                  </section>
+                }
+                <section class="rounded-xl border border-amber-200 bg-amber-100/70 p-4">
+                  <h3 class="mb-3 flex items-center gap-2 text-sm font-bold text-gray-900"><i class="fa-solid fa-circle-dollar-to-slot text-amber-600"></i>Order Summary</h3>
+                  <div class="space-y-2 text-sm">
+                    <div class="flex justify-between text-gray-600"><span>Subtotal</span><span>{{ order.totalOrderPrice - order.shippingPrice - order.taxPrice | number }} EGP</span></div>
+                    <div class="flex justify-between text-gray-600"><span>Shipping</span><span>{{ order.shippingPrice === 0 ? 'Free' : (order.shippingPrice + ' EGP') }}</span></div>
+                    <div class="flex justify-between border-t border-amber-200 pt-2 font-extrabold text-gray-900"><span>Total</span><span>{{ order.totalOrderPrice | number }} EGP</span></div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</div>

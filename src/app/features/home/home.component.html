@@ -1,0 +1,625 @@
+<div class="space-y-12 pb-16">
+  <!-- 1. Top Hero Slider using SwiperJS (Figma Style) -->
+  <section class="relative -mx-4 -mt-8 overflow-hidden shadow-lg sm:-mx-6 lg:-mx-4">
+    <swiper-container
+      #heroSwiper
+      slides-per-view="1"
+      loop="true"
+      autoplay="true"
+      autoplay-delay="4500"
+      autoplay-disable-on-interaction="false"
+      autoplay-wait-for-transition="true"
+      speed="650"
+      pagination="true"
+      pagination-type="bullets"
+      pagination-clickable="true"
+      class="home-hero-swiper w-full text-white"
+    >
+      <!-- Slide 1: Farm Fresh Vegetables -->
+      <swiper-slide>
+        <div
+          class="home-hero-slide relative flex min-h-[340px] flex-col justify-center gap-8 px-8 py-10 sm:min-h-[460px] sm:px-12 lg:flex-row lg:items-center lg:justify-between lg:px-16"
+        >
+          <div class="home-hero-content home-hero-intro relative z-10 max-w-lg space-y-4">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+              Fresh Products Delivered to your Door
+            </h1>
+            <p class="text-white text-base sm:text-lg leading-relaxed">
+              Get 20% off your first order
+            </p>
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <a
+                routerLink="/products"
+                class="px-7 py-3.5 bg-white text-emerald-700 font-bold rounded-xl shadow-md hover:bg-emerald-50 transition-all text-sm flex items-center gap-2"
+              >
+                <span>Shop Now</span>
+              </a>
+              <a
+                routerLink="/products"
+                class="px-6 py-3.5 bg-transparent hover:bg-white/10 text-white font-bold rounded-xl border border-white/70 transition-all text-sm"
+              >
+                View Deals
+              </a>
+            </div>
+          </div>
+          <!-- <aside class="home-hero-content home-hero-newsletter relative z-10 w-full max-w-sm rounded-3xl border border-white/50 bg-white/95 p-6 text-slate-900 shadow-2xl backdrop-blur-md">
+            <div class="flex items-center gap-3">
+              <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-xl text-emerald-700">
+                <i class="fa-regular fa-envelope"></i>
+              </span>
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wide text-emerald-700">Newsletter</p>
+                <p class="text-sm text-gray-600">50,000+ subscribers</p>
+              </div>
+            </div>
+            <h2 class="mt-5 text-2xl font-black leading-tight">
+              Get the Freshest Updates <span class="text-emerald-600">Delivered Free</span>
+            </h2>
+            <p class="mt-3 text-sm leading-6 text-gray-600">
+              Weekly recipes, seasonal offers &amp; exclusive member perks.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2">
+              <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">Fresh Picks Weekly</span>
+              <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">Free Delivery Codes</span>
+            </div>
+          </aside> -->
+        </div>
+      </swiper-slide>
+
+      <!-- Slide 2: Bakery & Daily Dairy -->
+      <swiper-slide>
+        <div
+          class="home-hero-slide relative min-h-[340px] sm:min-h-[460px] flex items-center px-8 py-10 sm:px-12 lg:px-16"
+        >
+          <div class="home-hero-content relative z-10 max-w-xl space-y-4">
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
+              Premium Quality Guaranteed
+            </h1>
+            <p class="text-emerald-100 text-sm sm:text-base leading-relaxed">
+              Fresh from farm to your table
+            </p>
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <a
+                routerLink="/products"
+                class="px-7 py-3.5 bg-white text-emerald-700 font-bold rounded-xl shadow-md hover:bg-emerald-50 transition-all text-sm flex items-center gap-2"
+              >
+                <span>Shop Now</span>
+              </a>
+              <a
+                routerLink="/categories"
+                class="px-6 py-3.5 bg-transparent hover:bg-white/10 text-white font-bold rounded-xl border border-white/70 transition-all text-sm"
+              >
+                Learn More
+              </a>
+            </div>
+          </div>
+        </div>
+      </swiper-slide>
+
+      <!-- Slide 3: Fresh Fruits -->
+      <swiper-slide>
+        <div
+          class="home-hero-slide relative min-h-[340px] sm:min-h-[460px] flex items-center px-8 py-10 sm:px-12 lg:px-16"
+        >
+          <div class="home-hero-content relative z-10 max-w-xl space-y-4">
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
+              Fast & Free Delivery
+            </h1>
+            <p class="text-emerald-100 text-sm sm:text-base leading-relaxed">
+              Same day delivery available
+            </p>
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <a
+                routerLink="/products"
+                class="px-7 py-3.5 bg-white text-emerald-700 font-bold rounded-xl shadow-md hover:bg-emerald-50 transition-all text-sm flex items-center gap-2"
+              >
+                <span>Order Now</span>
+              </a>
+              <a
+                routerLink="/contact"
+                class="px-6 py-3.5 bg-transparent hover:bg-white/10 text-white font-bold rounded-xl border border-white/70 transition-all text-sm"
+              >
+                Delivery Info
+              </a>
+            </div>
+          </div>
+        </div>
+      </swiper-slide>
+    </swiper-container>
+    <button
+      type="button"
+      aria-label="Previous slide"
+      class="absolute left-4 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-green-500 shadow-lg transition-all duration-300 hover:scale-110 hover:bg-white hover:text-green-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-600 md:flex"
+      (click)="showPreviousHeroSlide()"
+    >
+      <svg
+        aria-hidden="true"
+        class="h-5 w-5"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M15 18l-6-6 6-6"></path>
+      </svg>
+    </button>
+    <button
+      type="button"
+      aria-label="Next slide"
+      class="absolute right-4 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-green-500 shadow-lg transition-all duration-300 hover:scale-110 hover:bg-white hover:text-green-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-600 md:flex"
+      (click)="showNextHeroSlide()"
+    >
+      <svg
+        aria-hidden="true"
+        class="h-5 w-5"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M9 18l6-6-6-6"></path>
+      </svg>
+    </button>
+  </section>
+
+  <!-- 2. Feature Trust Bar -->
+  <section
+    class="home-trust-bar -mx-4 !mt-0 grid grid-cols-1 gap-4 bg-gray-50 px-4 py-8 sm:-mx-6 sm:grid-cols-2 sm:px-6 lg:-mx-4 lg:grid-cols-4 lg:px-8"
+
+  >
+    <div
+      class="home-trust-card group min-h-24 flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-xs transition duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-md"
+    >
+      <div
+        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xl text-blue-500 transition group-hover:scale-105 group-hover:bg-blue-500 group-hover:text-white"
+      >
+        <i class="fa-solid fa-truck-fast"></i>
+      </div>
+      <div>
+        <h4 class="text-sm font-bold text-gray-900">Free Shipping</h4>
+        <p class="text-xs text-gray-500">On orders over 500 EGP</p>
+      </div>
+    </div>
+
+    <div
+      class="home-trust-card group min-h-24 flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-xs transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-md"
+    >
+      <div
+        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-xl text-emerald-500 transition group-hover:scale-105 group-hover:bg-emerald-500 group-hover:text-white"
+      >
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <div>
+        <h4 class="text-sm font-bold text-gray-900">Secure Payment</h4>
+        <p class="text-xs text-gray-500">100% secure transactions</p>
+      </div>
+    </div>
+
+    <div
+      class="home-trust-card group min-h-24 flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-xs transition duration-200 hover:-translate-y-1 hover:border-orange-200 hover:shadow-md"
+    >
+      <div
+        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-orange-50 text-xl text-orange-500 transition group-hover:scale-105 group-hover:bg-orange-500 group-hover:text-white"
+      >
+        <i class="fa-solid fa-arrow-rotate-left"></i>
+      </div>
+      <div>
+        <h4 class="text-sm font-bold text-gray-900">Easy Returns</h4>
+        <p class="text-xs text-gray-500">14-day return policy</p>
+      </div>
+    </div>
+
+    <div
+      class="home-trust-card group min-h-24 flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-xs transition duration-200 hover:-translate-y-1 hover:border-purple-200 hover:shadow-md"
+    >
+      <div
+        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-purple-50 text-xl text-purple-500 transition group-hover:scale-105 group-hover:bg-purple-500 group-hover:text-white"
+      >
+        <i class="fa-solid fa-headset"></i>
+      </div>
+      <div>
+        <h4 class="text-sm font-bold text-gray-900">24/7 Support</h4>
+        <p class="text-xs text-gray-500">Dedicated support team</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Shop by Category (SwiperJS Circular Carousel matching Figma) -->
+  <section class="space-y-4">
+    <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+      <div class="flex items-center gap-2">
+        <span class="w-1.5 h-6 rounded-full bg-emerald-600"></span>
+        <h2 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
+          Shop by Category
+        </h2>
+      </div>
+      <a
+        routerLink="/categories"
+        class="text-xs sm:text-sm font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 hover:underline"
+      >
+        <span>View All Categories</span>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+      </a>
+    </div>
+
+    @if (isCategoriesLoading()) {
+      <div
+        role="status"
+        aria-label="Loading categories"
+        class="grid grid-cols-3 gap-4 py-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8"
+      >
+        @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track item) {
+          <div class="flex animate-pulse flex-col items-center gap-2">
+            <div class="h-20 w-20 rounded-full bg-gray-200"></div>
+            <div class="h-3 w-14 rounded bg-gray-200"></div>
+          </div>
+        }
+      </div>
+    } @else if (categories().length > 0) {
+      <div class="relative">
+        <button
+          type="button"
+          aria-label="Previous category"
+          class="absolute left-4 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-green-500 shadow-lg transition-all duration-300 hover:scale-110 hover:bg-white hover:text-green-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-600 md:flex"
+          (click)="showPreviousCategory(categorySwiper)"
+        >
+          <svg
+            aria-hidden="true"
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M15 18l-6-6 6-6"></path>
+          </svg>
+        </button>
+        <button
+          type="button"
+          aria-label="Next category"
+          class="absolute right-4 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-green-500 shadow-lg transition-all duration-300 hover:scale-110 hover:bg-white hover:text-green-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-600 md:flex"
+          (click)="showNextCategory(categorySwiper)"
+        >
+          <svg
+            aria-hidden="true"
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M9 18l6-6-6-6"></path>
+          </svg>
+        </button>
+        <swiper-container
+          #categorySwiper
+          slides-per-view="3"
+          space-between="16"
+          autoplay-delay="3000"
+          loop="true"
+          breakpoints='{"640": {"slidesPerView": 4}, "768": {"slidesPerView": 6}, "1024": {"slidesPerView": 8}}'
+          class="py-3"
+        >
+          @for (cat of categories(); track cat._id) {
+            <swiper-slide>
+              <a
+                [routerLink]="['/products']"
+                [queryParams]="{ category: cat._id }"
+                class="cursor-pointer group flex flex-col items-center text-center p-2 rounded-2xl hover:bg-emerald-50/60 transition-all"
+                [class.bg-emerald-50]="selectedCategory() === cat._id"
+              >
+                <div
+                  class="w-20 h-20 sm:w-22 sm:h-22 rounded-full overflow-hidden bg-gray-50 border-2 border-gray-100 group-hover:border-emerald-500 group-hover:shadow-md transition-all p-1 mb-2 flex items-center justify-center"
+                  [class.border-emerald-600]="selectedCategory() === cat._id"
+                >
+                  <img
+                    [src]="cat.image"
+                    [alt]="cat.name"
+                    loading="lazy"
+                    class="w-full h-full object-cover rounded-full group-hover:scale-110 transition-transform duration-300"
+                  />
+                </div>
+                <h4
+                  class="text-xs font-bold text-gray-800 truncate w-full group-hover:text-emerald-600 transition-colors"
+                >
+                  {{ cat.name }}
+                </h4>
+              </a>
+            </swiper-slide>
+          }
+        </swiper-container>
+      </div>
+    }
+  </section>
+
+  <!-- 4. Dual Promo Banners (Figma Style) -->
+  <section
+    #promoBanners
+    [class.home-promo-visible]="promoBannersVisible()"
+    class="grid grid-cols-1 gap-6 md:grid-cols-2"
+  >
+    <!-- Banner 1: Green Organic Fruits -->
+    <div
+      class="home-promo-banner home-promo-left relative rounded-3xl overflow-hidden bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-8 sm:p-10 flex flex-col justify-between min-h-[240px] shadow-sm"
+    >
+      <div class="relative z-10 space-y-2 max-w-sm">
+        <h3 class="text-2xl sm:text-3xl font-black">Fresh Organic Fruits</h3>
+        <p class="text-xs sm:text-sm text-emerald-100">
+          Get up to 40% off on selected organic fruits
+        </p>
+        <div class="flex items-center gap-2 pt-1">
+          <span class="text-2xl font-black text-white">40% OFF</span>
+          <span class="px-2.5 py-1 bg-white/20 rounded-md text-[11px] font-bold"
+            >Use code: ORGANIC40</span
+          >
+        </div>
+        <div class="pt-3">
+          <a
+            routerLink="/products"
+            class="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-emerald-700 font-bold rounded-full text-xs shadow-xs hover:bg-gray-100 transition-colors"
+          >
+            <span>Shop Now</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </a>
+        </div>
+      </div>
+      <i
+        class="fa-solid fa-apple-whole absolute -right-4 -bottom-4 text-emerald-500/30 text-[160px] pointer-events-none"
+      ></i>
+    </div>
+
+    <!-- Banner 2: Orange/Red Exotic Veggies -->
+    <div
+      class="home-promo-banner home-promo-right relative rounded-3xl overflow-hidden bg-gradient-to-br from-orange-500 via-rose-500 to-red-600 text-white p-8 sm:p-10 flex flex-col justify-between min-h-[240px] shadow-sm"
+    >
+      <div class="relative z-10 space-y-2 max-w-sm">
+        <h3 class="text-2xl sm:text-3xl font-black">Exotic Vegetables</h3>
+        <p class="text-xs sm:text-sm text-orange-100">
+          Discover our latest collection of premium vegetables
+        </p>
+        <div class="flex items-center gap-2 pt-1">
+          <span class="text-2xl font-black text-white">25% OFF</span>
+          <span class="px-2.5 py-1 bg-white/20 rounded-md text-[11px] font-bold"
+            >Use code: FRESH25</span
+          >
+        </div>
+        <div class="pt-3">
+          <a
+            routerLink="/products"
+            class="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-rose-600 font-bold rounded-full text-xs shadow-xs hover:bg-gray-100 transition-colors"
+          >
+            <span>Explore Now</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </a>
+        </div>
+      </div>
+      <i
+        class="fa-solid fa-carrot absolute -right-4 -bottom-4 text-rose-400/30 text-[160px] pointer-events-none"
+      ></i>
+    </div>
+  </section>
+
+  <!-- 5. Featured Products Grid (Figma Style) -->
+  <section class="space-y-6">
+    <div
+      class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-3"
+    >
+      <div class="flex items-center gap-2">
+        <span class="w-1.5 h-6 rounded-full bg-emerald-600"></span>
+        <h2 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
+          Featured Products
+        </h2>
+      </div>
+
+      <!-- Search Input -->
+      <div class="relative w-full sm:w-72">
+        <button
+          type="button"
+          aria-label="Search featured products"
+          (click)="searchFeaturedProducts()"
+          class="absolute left-1 top-1/2 z-10 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-gray-400 transition hover:bg-emerald-50 hover:text-emerald-700"
+        >
+          <i class="fa-solid fa-magnifying-glass text-xs"></i>
+        </button>
+        <input
+          type="text"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          (keyup.enter)="searchFeaturedProducts()"
+          aria-label="Search featured products"
+          placeholder="Search products..."
+          class="w-full pl-9 pr-9 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
+        />
+        @if (searchQuery()) {
+          <button
+            type="button"
+            aria-label="Clear search"
+            (click)="searchQuery.set('')"
+            class="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+          >
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Filter tag if active -->
+    @if (selectedCategory() !== 'all') {
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-gray-500">Filtered aisle:</span>
+        <span
+          class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full"
+        >
+          Category
+          <button
+            mat-icon-button
+            aria-label="Clear category filter"
+            (click)="filterByCategory('all')"
+            class="hover:text-emerald-950"
+          >
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </span>
+      </div>
+    }
+
+    <!-- Products Loading / Grid -->
+    @if (isLoading()) {
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track i) {
+          <div class="bg-white p-4 rounded-2xl border border-gray-100 space-y-3 animate-pulse">
+            <div class="w-full aspect-square bg-gray-200 rounded-xl"></div>
+            <div class="h-3 bg-gray-200 rounded-sm w-1/3"></div>
+            <div class="h-4 bg-gray-200 rounded-sm w-3/4"></div>
+            <div class="h-4 bg-gray-200 rounded-sm w-1/2"></div>
+          </div>
+        }
+      </div>
+    } @else if (filteredProducts().length === 0) {
+      <div class="text-center py-16 bg-white rounded-3xl border border-gray-100 p-8 space-y-3">
+        <div
+          class="w-16 h-16 mx-auto bg-gray-100 text-gray-400 rounded-full flex items-center justify-center text-2xl"
+        >
+          <i class="fa-solid fa-basket-shopping"></i>
+        </div>
+        <h3 class="text-lg font-bold text-gray-800">No products found</h3>
+        <p class="text-sm text-gray-500 max-w-sm mx-auto">
+          We couldn't find any products matching your search "{{ searchQuery() }}".
+        </p>
+        <button
+          mat-button
+          (click)="resetFilters()"
+          class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition-colors cursor-pointer"
+        >
+          Clear Filters
+        </button>
+      </div>
+    } @else {
+      <!-- 5-column Responsive Grid matching Figma -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        @for (product of filteredProducts(); track product._id || product.id) {
+          <app-product-card [product]="product" />
+        }
+      </div>
+    }
+  </section>
+
+  <!-- 6. Newsletter & Mobile App Download Banner (Figma Style) -->
+  <section
+    #newsletterSection
+    [class.home-newsletter-visible]="newsletterVisible()"
+    class="home-newsletter-reveal grid gap-6 rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-50/80 to-white p-6 shadow-sm sm:p-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(330px,0.95fr)] lg:gap-10"
+  >
+    <div
+      class="home-newsletter-panel home-newsletter-copy flex flex-col justify-center space-y-7 lg:border-r lg:border-emerald-100 lg:pr-10"
+    >
+      <div class="flex items-center gap-4">
+        <span
+          class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-emerald-500 text-2xl text-white shadow-lg shadow-emerald-500/20"
+          ><i class="fa-regular fa-envelope"></i
+        ></span>
+        <div>
+          <p class="text-sm font-bold uppercase tracking-wide text-emerald-700">Newsletter</p>
+          <p class="text-sm text-gray-600">50,000+ subscribers</p>
+        </div>
+      </div>
+      <div class="space-y-3">
+        <h3 class="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
+          Get the Freshest Updates <span class="text-emerald-600">Delivered Free</span>
+        </h3>
+        <p class="text-base text-gray-600">
+          Weekly recipes, seasonal offers &amp; exclusive member perks.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <span
+          class="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white px-4 py-2.5 text-sm text-gray-700 shadow-sm"
+          ><i class="fa-solid fa-leaf rounded-full bg-emerald-100 p-2 text-xs text-emerald-700"></i
+          >Fresh Picks Weekly</span
+        >
+        <span
+          class="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white px-4 py-2.5 text-sm text-gray-700 shadow-sm"
+          ><i class="fa-solid fa-truck rounded-full bg-emerald-100 p-2 text-xs text-emerald-700"></i
+          >Free Delivery Codes</span
+        >
+        <span
+          class="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white px-4 py-2.5 text-sm text-gray-700 shadow-sm"
+          ><i class="fa-solid fa-tag rounded-full bg-emerald-100 p-2 text-xs text-emerald-700"></i
+          >Members-Only Deals</span
+        >
+      </div>
+      <div>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <input
+            type="email"
+            required
+            aria-label="Email address"
+            placeholder="you@example.com"
+            class="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-5 py-4 text-sm shadow-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+          />
+          <button
+            type="button"
+            class="inline-flex items-center justify-center gap-3 rounded-xl bg-emerald-500 px-7 py-4 font-bold text-white shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-600"
+          >
+            Subscribe <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+        <p class="mt-3 text-xs text-gray-500">
+          <i class="fa-solid fa-sparkles mr-1 text-amber-500"></i>Unsubscribe anytime. No spam,
+          ever.
+        </p>
+      </div>
+    </div>
+
+    <div
+      class="home-newsletter-panel home-newsletter-app flex flex-col justify-center space-y-6 rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 p-6 text-white sm:p-8"
+    >
+      <div>
+        <span
+          class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-emerald-300"
+          ><i class="fa-solid fa-mobile-screen-button"></i>Mobile App</span
+        >
+        <h4 class="mt-5 text-2xl font-black">Shop Faster on Our App</h4>
+        <p class="mt-3 text-sm text-slate-300">
+          Get app-exclusive deals &amp; 15% off your first order.
+        </p>
+      </div>
+      <div class="space-y-3">
+        <a
+          href="#"
+          class="flex items-center gap-4 rounded-xl border border-slate-600 bg-slate-700/70 px-4 py-3 transition hover:bg-slate-700"
+        >
+          <i class="fa-brands fa-apple text-2xl"></i>
+          <span class="text-xs"
+            ><span class="block text-slate-300">Download on</span
+            ><strong class="text-sm">App Store</strong></span
+          >
+        </a>
+        <a
+          href="#"
+          class="flex items-center gap-4 rounded-xl border border-slate-600 bg-slate-700/70 px-4 py-3 transition hover:bg-slate-700"
+        >
+          <i class="fa-brands fa-google-play text-2xl"></i>
+          <span class="text-xs"
+            ><span class="block text-slate-300">Get it on</span
+            ><strong class="text-sm">Google Play</strong></span
+          >
+        </a>
+      </div>
+      <p class="flex items-center gap-1 text-sm text-slate-300">
+        @for (star of [1, 2, 3, 4, 5]; track star) {
+          <i class="fa-solid fa-star text-amber-400"></i>
+        }
+        <span class="ml-2">4.9 · 100K+ downloads</span>
+      </p>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,52 @@
+    <div class="bg-gray-50 border-b border-gray-200/70 text-xs text-gray-600 py-0.5">
+      <div class="w-full px-4 sm:px-6 lg:px-4 flex flex-wrap items-center justify-between gap-3">
+        <!-- Left: Perks -->
+        <div class="flex items-center gap-4 sm:gap-6">
+          <span class="flex items-center gap-1.5 font-medium text-gray-700">
+            <i class="fa-solid fa-truck text-emerald-600"></i>
+            <span>Free Shipping on Orders 500 EGP</span>
+          </span>
+          <span class="hidden md:flex items-center gap-1.5 font-medium text-gray-700">
+            <i class="fa-solid fa-gift text-emerald-600"></i>
+            <span>New Arrivals Daily</span>
+          </span>
+        </div>
+
+        <!-- Right: Contact & Auth Links -->
+        <div class="flex items-center gap-4 sm:gap-6">
+          <a href="tel:+18001234567" class="hidden sm:flex items-center gap-1.5 hover:text-emerald-600 transition-colors">
+            <i class="fa-solid fa-phone text-gray-400"></i>
+            <span>+1 (800) 123-4567</span>
+          </a>
+          <a href="mailto:support@freshcart.com" class="hidden md:flex items-center gap-1.5 hover:text-emerald-600 transition-colors">
+            <i class="fa-regular fa-envelope text-gray-400"></i>
+            <span>support&#64;freshcart.com</span>
+          </a>
+
+          <div class="flex items-center gap-3 pl-3 border-l border-gray-300">
+            @if (authService.isLoggedIn()) {
+              <span class="font-semibold text-emerald-700 flex items-center gap-1.5">
+                <i class="fa-regular fa-user"></i>
+                <span class="truncate max-w-[120px]">{{ authService.currentUser()?.name || 'Account' }}</span>
+              </span>
+              <button mat-button
+                (click)="authService.logout()"
+                class="hover:text-red-600 transition-colors flex items-center gap-1 cursor-pointer font-medium"
+              >
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                <span class="hidden sm:inline">Logout</span>
+              </button>
+            } @else {
+              <a routerLink="/login" class="hover:text-emerald-600 transition-colors flex items-center gap-1 font-medium">
+                <i class="fa-regular fa-user"></i>
+                <span>Sign In</span>
+              </a>
+              <a routerLink="/register" class="hover:text-emerald-600 transition-colors flex items-center gap-1 font-medium">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>Sign Up</span>
+              </a>
+            }
+          </div>
+        </div>
+      </div>
+    </div>

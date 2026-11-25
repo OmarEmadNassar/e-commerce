@@ -1,0 +1,59 @@
+    <div class="space-y-8 pb-16">
+      <section class="-mx-4 -mt-8 bg-gradient-to-r from-emerald-600 via-green-500 to-emerald-400 text-white shadow-sm sm:-mx-6 lg:-mx-4">
+        <div class="px-4 py-8 sm:px-6 sm:py-10 lg:px-4">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-white/80">
+            <a routerLink="/home" class="transition-colors hover:text-white">Home</a>
+            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            <span class="font-medium text-white">All Categories</span>
+          </nav>
+          <div class="mt-5 flex items-center gap-4">
+            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/15 text-2xl shadow-lg shadow-emerald-950/10">
+              <i class="fa-solid fa-layer-group"></i>
+            </span>
+            <div>
+              <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">All Categories</h1>
+              <p class="mt-1 text-sm text-white/90 sm:text-base">
+                Browse all product departments and supermarket aisles
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      @if (isLoading()) {
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          @for (i of [1,2,3,4,5,6,7,8,9,10]; track i) {
+            <div class="p-4 bg-white rounded-2xl border border-gray-100 space-y-3 animate-pulse">
+              <div class="aspect-square bg-gray-200 rounded-xl"></div>
+              <div class="h-4 bg-gray-200 rounded-sm w-3/4 mx-auto"></div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+          @for (cat of categories(); track cat._id) {
+            <a
+              [routerLink]="['/categories', cat._id]"
+              class="group bg-white rounded-2xl border border-gray-100 p-4 text-center hover:border-emerald-300 hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer"
+            >
+              <div class="aspect-square rounded-xl overflow-hidden bg-gray-50 mb-3 border border-gray-50">
+                <img
+                  [src]="cat.image"
+                  [alt]="cat.name"
+                  loading="lazy"
+                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                />
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-gray-900 group-hover:text-emerald-600 transition-colors">
+                  {{ cat.name }}
+                </h3>
+                <span class="inline-block mt-1 text-xs text-emerald-600 font-semibold group-hover:underline">
+                  Browse Items &rarr;
+                </span>
+              </div>
+            </a>
+          }
+        </div>
+      }
+    </div>

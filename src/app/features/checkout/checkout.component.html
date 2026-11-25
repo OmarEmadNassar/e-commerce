@@ -1,0 +1,230 @@
+<div class="space-y-7 pb-12">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="mb-4 text-sm text-gray-500">
+        <a routerLink="/home" class="hover:text-emerald-700">Home</a>
+        <span class="mx-2">/</span>
+        <a routerLink="/cart" class="hover:text-emerald-700">Cart</a>
+        <span class="mx-2">/</span>Checkout
+      </p>
+      <div class="flex items-center gap-4">
+        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-lg text-white">
+          <i class="fa-solid fa-receipt"></i>
+        </span>
+        <div>
+          <h1 class="text-3xl font-black tracking-tight text-gray-900">Complete Your Order</h1>
+          <p class="mt-1 text-sm text-gray-600">Choose a delivery address and payment method</p>
+        </div>
+      </div>
+    </div>
+    <a routerLink="/cart" class="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:underline">
+      <i class="fa-solid fa-arrow-left"></i>Back to Cart
+    </a>
+  </div>
+
+  @if (errorMessage()) {
+    <p role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ errorMessage() }}</p>
+  }
+
+  <form [formGroup]="checkoutForm" (ngSubmit)="handleCheckout()" class="grid items-start gap-7 lg:grid-cols-[minmax(0,2fr)_minmax(320px,0.95fr)]">
+    <div class="space-y-6">
+      <section class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <div class="bg-emerald-700 px-5 py-4 text-white">
+          <h2 class="font-extrabold"><i class="fa-solid fa-house mr-2"></i>Shipping Address</h2>
+          <p class="mt-1 text-xs text-emerald-50">Where should we deliver your order?</p>
+        </div>
+
+        <div class="space-y-5 p-5">
+          <div>
+            <h3 class="text-sm font-bold text-gray-800"><i class="fa-solid fa-bookmark mr-2 text-emerald-600"></i>Saved Addresses</h3>
+            <p class="mt-1 text-xs text-gray-500">Select a saved address or enter a new one below.</p>
+          </div>
+
+          @if (isLoadingAddresses()) {
+            <div class="h-20 animate-pulse rounded-xl bg-gray-100"></div>
+          } @else {
+            @if (addresses().length) {
+              <div class="space-y-3">
+                @for (address of addresses(); track address._id) {
+                  <button
+                    type="button"
+                    (click)="selectAddress(address)"
+                    [attr.aria-pressed]="selectedAddressId() === address._id"
+                    [class.border-emerald-500]="selectedAddressId() === address._id"
+                    [class.bg-emerald-50]="selectedAddressId() === address._id"
+                    [class.border-gray-200]="selectedAddressId() !== address._id"
+                    class="flex w-full items-start gap-3 rounded-xl border p-4 text-left transition hover:border-emerald-300"
+                  >
+                    <span
+                      class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+                      [class.bg-emerald-600]="selectedAddressId() === address._id"
+                      [class.text-white]="selectedAddressId() === address._id"
+                      [class.bg-gray-100]="selectedAddressId() !== address._id"
+                      [class.text-gray-500]="selectedAddressId() !== address._id"
+                    ><i class="fa-solid fa-location-dot"></i></span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-sm font-bold text-gray-900">{{ address.name || 'Saved address' }}</span>
+                      <span class="mt-1 block text-sm text-gray-600">{{ address.details }}</span>
+                      <span class="mt-1 block text-xs text-gray-500">{{ address.phone }} <span class="mx-1">·</span> {{ address.city }}</span>
+                    </span>
+                    @if (selectedAddressId() === address._id) {
+                      <i class="fa-solid fa-circle-check mt-1 text-emerald-600"></i>
+                    }
+                  </button>
+                }
+              </div>
+            } @else {
+              <p class="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-600">You don't have any saved addresses yet.</p>
+            }
+          }
+
+          @if (addressErrorMessage()) {
+            <p role="alert" class="text-sm text-red-600">{{ addressErrorMessage() }}</p>
+          }
+          @if (addressSuccessMessage()) {
+            <p role="status" class="text-sm text-emerald-700">{{ addressSuccessMessage() }}</p>
+          }
+
+          <button
+            type="button"
+            (click)="useNewAddress()"
+            [class.border-emerald-500]="isUsingNewAddress()"
+            [class.bg-emerald-50]="isUsingNewAddress()"
+            class="flex w-full items-center gap-3 rounded-xl border border-dashed border-gray-300 p-4 text-left transition hover:border-emerald-400"
+          >
+            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-600"><i class="fa-solid fa-plus"></i></span>
+            <span>
+              <span class="block text-sm font-bold text-gray-900">Use a different address</span>
+              <span class="mt-1 block text-xs text-gray-500">Enter another shipping address for this order</span>
+            </span>
+          </button>
+
+          @if (isUsingNewAddress()) {
+            <div>
+              <label for="addressName" class="mb-1.5 block text-sm font-semibold text-gray-700">Address name</label>
+              <input
+                id="addressName"
+                [formControl]="addressName"
+                type="text"
+                placeholder="e.g. Home or Work"
+                class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+              />
+              @if (addressName.invalid && addressName.touched) {
+                <p class="mt-1 text-xs text-red-500">Please enter a name for this address before saving it.</p>
+              }
+            </div>
+          }
+
+          <div class="rounded-xl border border-blue-100 bg-blue-50 p-4">
+            <p class="text-sm font-semibold text-blue-800"><i class="fa-solid fa-circle-info mr-2"></i>Delivery Information</p>
+            <p class="mt-1 text-xs text-blue-700">
+              {{ selectedAddressId() ? 'Using your selected saved address. You can edit these details for this order.' : 'Enter the delivery details for your new address.' }}
+            </p>
+          </div>
+
+          <div>
+            <label for="city" class="mb-1.5 block text-sm font-semibold text-gray-700">City <span class="text-red-500">*</span></label>
+            <input id="city" type="text" formControlName="city" placeholder="e.g. Cairo" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100" />
+            @if (isFieldInvalid('city')) { <p class="mt-1 text-xs text-red-500">City is required.</p> }
+          </div>
+
+          <div>
+            <label for="details" class="mb-1.5 block text-sm font-semibold text-gray-700">Street Address <span class="text-red-500">*</span></label>
+            <textarea id="details" rows="3" formControlName="details" placeholder="Street, building, apartment, and any delivery notes" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100"></textarea>
+            @if (isFieldInvalid('details')) { <p class="mt-1 text-xs text-red-500">Address details are required.</p> }
+          </div>
+
+          <div>
+            <label for="phone" class="mb-1.5 block text-sm font-semibold text-gray-700">Phone Number <span class="text-red-500">*</span></label>
+            <input id="phone" type="tel" formControlName="phone" placeholder="01012345678" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100" />
+            @if (isFieldInvalid('phone')) { <p class="mt-1 text-xs text-red-500">Enter a valid phone number (7-15 digits).</p> }
+          </div>
+
+          @if (isUsingNewAddress()) {
+            <button type="button" (click)="saveAddress()" [disabled]="isSavingAddress()" class="inline-flex items-center gap-2 rounded-xl border border-emerald-600 px-4 py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50">
+              @if (isSavingAddress()) { <i class="fa-solid fa-circle-notch fa-spin"></i> } @else { <i class="fa-solid fa-bookmark"></i> }
+              Save to My Addresses
+            </button>
+          }
+        </div>
+      </section>
+
+      <section class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <div class="bg-emerald-700 px-5 py-4 text-white">
+          <h2 class="font-extrabold"><i class="fa-solid fa-wallet mr-2"></i>Payment Method</h2>
+          <p class="mt-1 text-xs text-emerald-50">Choose how you'd like to pay</p>
+        </div>
+        <div class="space-y-3 p-5">
+          <label [class.border-emerald-500]="paymentMethod() === 'cash'" [class.bg-emerald-50]="paymentMethod() === 'cash'" class="flex cursor-pointer items-center gap-4 rounded-xl border border-gray-200 p-4 transition hover:border-emerald-300">
+            <input type="radio" name="payment" value="cash" [checked]="paymentMethod() === 'cash'" (change)="paymentMethod.set('cash')" class="h-4 w-4 accent-emerald-600" />
+            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700"><i class="fa-solid fa-money-bill-wave"></i></span>
+            <span class="flex-1">
+              <span class="block text-sm font-bold text-gray-900">Cash on Delivery</span>
+              <span class="mt-1 block text-xs text-gray-500">Pay when your order arrives at your doorstep</span>
+            </span>
+            @if (paymentMethod() === 'cash') { <i class="fa-solid fa-circle-check text-emerald-600"></i> }
+          </label>
+
+          <label [class.border-emerald-500]="paymentMethod() === 'card'" [class.bg-emerald-50]="paymentMethod() === 'card'" class="flex cursor-pointer items-center gap-4 rounded-xl border border-gray-200 p-4 transition hover:border-emerald-300">
+            <input type="radio" name="payment" value="card" [checked]="paymentMethod() === 'card'" (change)="paymentMethod.set('card')" class="h-4 w-4 accent-emerald-600" />
+            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-gray-500"><i class="fa-solid fa-credit-card"></i></span>
+            <span class="flex-1">
+              <span class="block text-sm font-bold text-gray-900">Pay Online</span>
+              <span class="mt-1 block text-xs text-gray-500">Secure payment with Credit/Debit Card</span>
+            </span>
+            @if (paymentMethod() === 'card') { <i class="fa-solid fa-circle-check text-emerald-600"></i> }
+          </label>
+          <div class="rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-xs text-emerald-800">
+            <i class="fa-solid fa-shield-halved mr-2"></i>Secure & encrypted checkout
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm lg:sticky lg:top-24">
+      <div class="bg-emerald-700 px-5 py-4 text-white">
+        <h2 class="font-extrabold"><i class="fa-solid fa-bag-shopping mr-2"></i>Order Summary</h2>
+        <p class="mt-1 text-xs text-emerald-50">{{ cartCount() }} {{ cartCount() === 1 ? 'item' : 'items' }}</p>
+      </div>
+      <div class="space-y-5 p-5">
+        @if (cartData()?.products?.length) {
+          <div class="max-h-72 space-y-3 overflow-y-auto">
+            @for (item of cartData()!.products; track item.product._id || item.product.id) {
+              <div class="flex items-center gap-3 rounded-xl bg-gray-50 p-3">
+                <img [src]="item.product.imageCover" [alt]="item.product.title" class="h-12 w-12 rounded-lg bg-white object-contain p-1" />
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-semibold text-gray-900">{{ item.product.title }}</p>
+                  <p class="mt-1 text-xs text-gray-500">{{ item.count }} × {{ item.price | number }} EGP</p>
+                </div>
+                <span class="text-sm font-bold text-gray-900">{{ item.price * item.count | number }}</span>
+              </div>
+            }
+          </div>
+        }
+        <div class="space-y-3 border-t border-gray-100 pt-4 text-sm">
+          <div class="flex justify-between gap-4 text-gray-600"><span>Subtotal</span><span>{{ subtotal() | number }} EGP</span></div>
+          @if (total() < subtotal()) {
+            <div class="flex justify-between gap-4 text-gray-600"><span>Discount</span><span class="font-semibold text-emerald-700">-{{ subtotal() - total() | number }} EGP</span></div>
+          }
+          <div class="flex justify-between gap-4 text-gray-600"><span>Shipping</span><span class="font-semibold text-emerald-700">Calculated at checkout</span></div>
+        </div>
+        <div class="flex justify-between gap-4 border-t border-gray-200 pt-4 font-extrabold text-gray-900">
+          <span>Total</span><span class="text-emerald-700">{{ total() | number }} EGP</span>
+        </div>
+        <button mat-flat-button type="submit" [disabled]="isLoading() || isLoadingAddresses()" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
+          @if (isLoading()) {
+            <i class="fa-solid fa-circle-notch fa-spin"></i><span>Processing order...</span>
+          } @else {
+            <i [class.fa-money-bill-wave]="paymentMethod() === 'cash'" [class.fa-shield-halved]="paymentMethod() === 'card'" class="fa-solid"></i>
+            <span>{{ paymentMethod() === 'cash' ? 'Place Order' : 'Proceed to Payment' }}</span>
+          }
+        </button>
+        <div class="flex justify-center gap-4 border-t border-gray-100 pt-4 text-[11px] text-gray-500">
+          <span><i class="fa-solid fa-shield text-emerald-600"></i> Secure</span>
+          <span><i class="fa-solid fa-truck text-blue-500"></i> Fast Delivery</span>
+          <span><i class="fa-solid fa-rotate-left text-orange-500"></i> Easy Returns</span>
+        </div>
+      </div>
+    </aside>
+  </form>
+</div>

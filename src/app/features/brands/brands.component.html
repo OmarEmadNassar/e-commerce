@@ -1,0 +1,54 @@
+    <section class="-mx-4 -mt-8 mb-8 bg-gradient-to-r from-violet-600 via-purple-600 to-purple-400 text-white sm:-mx-6 lg:-mx-4">
+      <div class="px-4 py-10 sm:px-6 sm:py-12 lg:px-4 lg:py-14">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-white/80">
+          <a routerLink="/home" class="transition-colors hover:text-white">Home</a>
+          <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          <span class="font-medium text-white">Brands</span>
+        </nav>
+        <div class="mt-5 flex items-center gap-4">
+          <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/15 text-2xl shadow-lg shadow-purple-950/10">
+            <i class="fa-solid fa-tags"></i>
+          </span>
+          <div>
+            <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Top Brands</h1>
+            <p class="mt-1 text-sm text-white/90 sm:text-base">Shop from your favorite brands</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="space-y-8 pb-16">
+      @if (isLoading()) {
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          @for (i of [1,2,3,4,5,6,7,8,9,10,11,12]; track i) {
+            <div class="p-4 bg-white rounded-2xl border border-gray-100 space-y-3 animate-pulse">
+              <div class="aspect-square bg-gray-200 rounded-xl"></div>
+              <div class="h-4 bg-gray-200 rounded-sm w-1/2 mx-auto"></div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          @for (brand of brands(); track brand._id) {
+            <a
+              [routerLink]="['/brands', brand._id]"
+              class="group bg-white rounded-2xl border border-gray-100 p-4 text-center hover:border-purple-300 hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer"
+            >
+              <div class="aspect-square rounded-xl overflow-hidden bg-gray-50 mb-3 border border-gray-50 flex items-center justify-center p-3">
+                <img
+                  [src]="brand.image"
+                  [alt]="brand.name"
+                  loading="lazy"
+                  class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+                />
+              </div>
+              <div>
+                <h3 class="text-xs sm:text-sm font-bold text-gray-800 group-hover:text-emerald-600 transition-colors">
+                  {{ brand.name }}
+                </h3>
+              </div>
+            </a>
+          }
+        </div>
+      }
+    </div>

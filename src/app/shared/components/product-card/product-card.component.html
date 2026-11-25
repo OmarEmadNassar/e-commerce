@@ -1,0 +1,112 @@
+    <mat-card appearance="outlined" class="group relative h-full min-h-[420px] sm:min-h-[490px] bg-white rounded-xl border border-gray-200 p-4 sm:p-5 flex flex-col justify-between hover:shadow-lg transition-all duration-300">
+      <div class="flex flex-1 flex-col">
+        <!-- Image & Actions Wrapper -->
+        <div class="relative overflow-hidden bg-white aspect-square mb-4 flex items-center justify-center">
+          <!-- Discount Badge (Top Left) -->
+          @if (product().priceAfterDiscount && product().priceAfterDiscount! < product().price) {
+            <span class="absolute top-2 left-2 px-2 py-0.5 text-[10px] font-bold text-white bg-rose-500 rounded-md shadow-xs z-10">
+              -{{ discountPercent() }}%
+            </span>
+          }
+
+          <div class="absolute right-2 top-2 z-10 flex flex-col gap-2">
+            <button
+              type="button"
+              aria-label="Toggle wishlist"
+              (click)="toggleWishlist($event)"
+              [disabled]="isWishlistLoading()"
+              class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-100 bg-white text-gray-700 shadow-sm transition hover:text-rose-500"
+              [class.text-rose-500]="isInWishlist()"
+              title="Wishlist"
+            >
+              @if (isWishlistLoading()) {
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+              } @else {
+                <i [class]="isInWishlist() ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+              }
+            </button>
+            <button
+              type="button"
+              aria-label="Show next product image"
+              (click)="showNextImage()"
+              [disabled]="productImages().length < 2"
+              class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-100 bg-white text-gray-700 shadow-sm transition hover:text-emerald-600 disabled:opacity-50"
+              title="More product images"
+            >
+              <i class="fa-solid fa-arrows-rotate"></i>
+            </button>
+            <a
+              [routerLink]="['/product', product()._id || product().id]"
+              aria-label="View product details"
+              class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-100 bg-white text-gray-700 shadow-sm transition hover:text-emerald-600"
+              title="View product"
+            >
+              <i class="fa-regular fa-eye"></i>
+            </a>
+          </div>
+
+          <!-- Product Image -->
+          <a [routerLink]="['/product', product()._id || product().id]" class="w-full h-full flex items-center justify-center">
+            <img
+              [src]="activeImage()"
+              [alt]="product().title"
+              loading="lazy"
+              class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+            />
+          </a>
+        </div>
+
+        <!-- Category -->
+        <p class="text-xs text-gray-500 mb-1 line-clamp-1">
+          {{ product().category?.name || 'General' }}
+        </p>
+
+        <!-- Title -->
+        <a [routerLink]="['/product', product()._id || product().id]">
+          <h3 class="text-sm sm:text-base font-medium text-gray-900 line-clamp-2 hover:text-emerald-600 transition-colors leading-snug">
+            {{ product().title }}
+          </h3>
+        </a>
+
+        <!-- Rating Stars -->
+        <div class="flex items-center gap-2 mt-2 text-xs">
+          <div class="flex items-center gap-0.5 text-amber-400 text-sm">
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+              <i [class]="star <= product().ratingsAverage ? 'fa-solid fa-star' : 'fa-regular fa-star'"></i>
+            }
+          </div>
+          <span class="text-gray-700">{{ product().ratingsAverage }} ({{ product().ratingsQuantity }})</span>
+        </div>
+      </div>
+
+      <!-- Price & Circular Add to Cart Button (Figma Style) -->
+      <div class="mt-4 pt-3 flex items-center justify-between">
+        <div class="flex flex-col">
+          @if (product().priceAfterDiscount && product().priceAfterDiscount! < product().price) {
+            <span class="text-lg sm:text-xl font-bold text-gray-900">{{ product().priceAfterDiscount }} EGP</span>
+            <span class="text-xs text-gray-400 line-through">{{ product().price }} EGP</span>
+          } @else {
+            <span class="text-lg sm:text-xl font-bold text-gray-900">{{ product().price }} EGP</span>
+          }
+        </div>
+
+        <!-- Figma Circular Green Plus Button -->
+        <button
+          type="button"
+          aria-label="Add to cart"
+          (click)="addToCart()"
+          [disabled]="isAddingToCart()"
+          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm transition hover:scale-105 hover:bg-emerald-700 active:scale-95 disabled:opacity-60"
+          [class.bg-emerald-700]="justAdded()"
+          title="Add to Cart"
+        >
+          @if (isAddingToCart()) {
+            <i class="fa-solid fa-circle-notch fa-spin text-xs"></i>
+          } @else if (justAdded()) {
+            <i class="fa-solid fa-check text-xs"></i>
+          } @else {
+            <i class="fa-solid fa-plus text-sm font-bold"></i>
+          }
+        </button>
+      </div>
+    </mat-card>

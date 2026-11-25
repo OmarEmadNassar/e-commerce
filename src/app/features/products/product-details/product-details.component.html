@@ -1,0 +1,463 @@
+<div class="space-y-12 pb-16">
+  <nav class="flex flex-wrap items-center gap-2 text-sm text-gray-500" aria-label="Breadcrumb">
+    <a routerLink="/home" class="hover:text-emerald-600">Home</a>
+    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+    <a routerLink="/products" class="hover:text-emerald-600">{{ product()?.category?.name || 'Products' }}</a>
+    @if (product()?.subcategories?.[0]; as subcategory) {
+      <i class="fa-solid fa-chevron-right text-[10px]"></i>
+      <span>{{ subcategory.name }}</span>
+    }
+    @if (product(); as currentProduct) {
+      <i class="fa-solid fa-chevron-right text-[10px]"></i>
+      <span class="font-medium text-gray-900">{{ currentProduct.title }}</span>
+    }
+  </nav>
+
+  @if (isLoading()) {
+    <div class="grid grid-cols-1 gap-6 animate-pulse lg:grid-cols-[minmax(280px,0.8fr)_2.2fr]">
+      <div class="aspect-square rounded-xl bg-gray-200"></div>
+      <div class="space-y-5 rounded-xl bg-white p-8">
+        <div class="h-5 w-1/4 rounded bg-gray-200"></div>
+        <div class="h-10 w-2/3 rounded bg-gray-200"></div>
+        <div class="h-6 w-1/3 rounded bg-gray-200"></div>
+        <div class="h-24 rounded bg-gray-200"></div>
+        <div class="h-12 rounded bg-gray-200"></div>
+      </div>
+    </div>
+  } @else if (product(); as prod) {
+    <section class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(280px,0.8fr)_2.2fr]">
+      <div class="space-y-4 rounded-xl border border-gray-100 bg-white p-4 sm:p-6">
+        <div class="relative aspect-square overflow-hidden bg-white">
+          <img
+            [src]="activeImage() || prod.imageCover"
+            [alt]="prod.title"
+            class="h-full w-full object-contain"
+          />
+          @if (prod.priceAfterDiscount && prod.priceAfterDiscount < prod.price) {
+            <span class="absolute left-2 top-2 rounded-md bg-rose-500 px-2 py-1 text-xs font-bold text-white">
+              -{{ discountPercent() }}%
+            </span>
+          }
+        </div>
+
+        <div class="flex gap-3 overflow-x-auto pb-1">
+          <button
+            type="button"
+            [attr.aria-label]="'Show image of ' + prod.title"
+            (click)="activeImage.set(prod.imageCover)"
+            class="h-20 w-20 shrink-0 overflow-hidden border-2 bg-white p-1 transition"
+            [class.border-emerald-600]="activeImage() === prod.imageCover"
+            [class.border-gray-100]="activeImage() !== prod.imageCover"
+          >
+            <img [src]="prod.imageCover" [alt]="prod.title" class="h-full w-full object-contain" />
+          </button>
+          @for (image of prod.images; track image) {
+            <button
+              type="button"
+              [attr.aria-label]="'Show image of ' + prod.title"
+              (click)="activeImage.set(image)"
+              class="h-20 w-20 shrink-0 overflow-hidden border-2 bg-white p-1 transition"
+              [class.border-emerald-600]="activeImage() === image"
+              [class.border-gray-100]="activeImage() !== image"
+            >
+              <img [src]="image" [alt]="prod.title" class="h-full w-full object-contain" />
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="space-y-6 rounded-xl border border-gray-100 bg-white p-5 sm:p-8">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+            {{ prod.category?.name || 'Products' }}
+          </span>
+          @if (prod.brand?.name) {
+            <span class="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700">{{ prod.brand.name }}</span>
+          }
+        </div>
+
+        <div class="space-y-3">
+          <h1 class="text-2xl font-bold leading-tight text-gray-900 sm:text-3xl">{{ prod.title }}</h1>
+          <button type="button" (click)="activeTab.set('reviews')" class="flex items-center gap-2 text-sm text-gray-600">
+            <span class="flex gap-0.5 text-amber-400">
+              @for (star of [1, 2, 3, 4, 5]; track star) {
+                <i [class]="star <= prod.ratingsAverage ? 'fa-solid fa-star' : 'fa-regular fa-star'"></i>
+              }
+            </span>
+            <span>{{ prod.ratingsAverage }} ({{ prod.ratingsQuantity }} reviews)</span>
+          </button>
+          <div class="flex flex-wrap items-baseline gap-3">
+            <span class="text-3xl font-bold text-gray-900">
+              {{ prod.priceAfterDiscount || prod.price }} EGP
+            </span>
+            @if (prod.priceAfterDiscount && prod.priceAfterDiscount < prod.price) {
+              <span class="text-sm text-gray-400 line-through">{{ prod.price }} EGP</span>
+            }
+          </div>
+          <span
+            class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium"
+            [class.bg-emerald-50]="prod.quantity > 0"
+            [class.text-emerald-700]="prod.quantity > 0"
+            [class.bg-red-50]="prod.quantity <= 0"
+            [class.text-red-700]="prod.quantity <= 0"
+          >
+            <i class="fa-solid fa-circle text-[7px]"></i>
+            {{ prod.quantity > 0 ? 'In Stock' : 'Out of Stock' }}
+          </span>
+        </div>
+
+        <p class="border-t border-gray-100 pt-5 text-sm leading-6 text-gray-700">{{ prod.description }}</p>
+
+        <div class="space-y-3">
+          <label class="block text-sm font-medium text-gray-700" for="product-quantity">Quantity</label>
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="inline-flex h-11 items-center overflow-hidden rounded-lg border border-gray-200">
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                (click)="decreaseQuantity()"
+                [disabled]="quantity() <= 1"
+                class="h-full w-12 text-gray-600 hover:bg-gray-50 disabled:opacity-40"
+              >−</button>
+              <span id="product-quantity" class="w-10 text-center text-sm">{{ quantity() }}</span>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                (click)="increaseQuantity(prod)"
+                [disabled]="quantity() >= prod.quantity || prod.quantity <= 0"
+                class="h-full w-12 text-gray-600 hover:bg-gray-50 disabled:opacity-40"
+              >+</button>
+            </div>
+            <span class="text-sm text-gray-500">{{ prod.quantity }} available</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between rounded-lg bg-gray-50 px-4 py-4">
+          <span class="text-sm text-gray-700">Total Price:</span>
+          <span class="text-xl font-bold text-emerald-600">{{ totalPrice() | number:'1.2-2' }} EGP</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            (click)="handleAddToCart(prod)"
+            [disabled]="isAddingToCart() || prod.quantity <= 0"
+            class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            @if (isAddingToCart()) {
+              <i class="fa-solid fa-circle-notch fa-spin"></i>
+              <span>Adding to Cart...</span>
+            } @else if (justAdded()) {
+              <i class="fa-solid fa-check"></i>
+              <span>Added to Cart!</span>
+            } @else {
+              <i class="fa-solid fa-cart-shopping"></i>
+              <span>Add to Cart</span>
+            }
+          </button>
+          <button
+            type="button"
+            (click)="buyNow(prod)"
+            [disabled]="isAddingToCart() || prod.quantity <= 0"
+            class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <i class="fa-solid fa-bolt"></i>
+            <span>Buy Now</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-x-6 gap-y-2 border-t border-gray-100 pt-4 text-xs text-gray-600">
+          <span class="flex items-center gap-2"><i class="fa-solid fa-truck text-emerald-600"></i> Free doorstep delivery</span>
+          <span class="flex items-center gap-2"><i class="fa-solid fa-rotate-left text-emerald-600"></i> 14 days easy return</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+      <div class="flex flex-wrap border-b border-gray-200" role="tablist" aria-label="Product information">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'details'"
+          (click)="activeTab.set('details')"
+          class="border-b-2 px-6 py-4 text-sm font-semibold transition"
+          [class.border-emerald-600]="activeTab() === 'details'"
+          [class.text-emerald-700]="activeTab() === 'details'"
+          [class.border-transparent]="activeTab() !== 'details'"
+          [class.text-gray-600]="activeTab() !== 'details'"
+        ><i class="fa-solid fa-box mr-2"></i>Product Details</button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'reviews'"
+          (click)="activeTab.set('reviews')"
+          class="border-b-2 px-6 py-4 text-sm font-semibold transition"
+          [class.border-emerald-600]="activeTab() === 'reviews'"
+          [class.text-emerald-700]="activeTab() === 'reviews'"
+          [class.border-transparent]="activeTab() !== 'reviews'"
+          [class.text-gray-600]="activeTab() !== 'reviews'"
+        ><i class="fa-solid fa-star mr-2" [class.text-emerald-600]="activeTab() === 'reviews'"></i>Reviews ({{ prod.ratingsQuantity }})</button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'shipping'"
+          (click)="activeTab.set('shipping')"
+          class="border-b-2 px-6 py-4 text-sm font-semibold transition"
+          [class.border-emerald-600]="activeTab() === 'shipping'"
+          [class.text-emerald-700]="activeTab() === 'shipping'"
+          [class.border-transparent]="activeTab() !== 'shipping'"
+          [class.text-gray-600]="activeTab() !== 'shipping'"
+        ><i class="fa-solid fa-truck mr-2" [class.text-emerald-600]="activeTab() === 'shipping'"></i>Shipping & Returns</button>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        @if (activeTab() === 'details') {
+          <div class="space-y-5">
+            <div>
+              <h2 class="font-semibold text-gray-900">About this Product</h2>
+              <p class="mt-2 text-sm leading-6 text-gray-700">{{ prod.description }}</p>
+            </div>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div class="rounded-lg bg-gray-50 p-4">
+                <h3 class="mb-3 font-medium text-gray-900">Product Information</h3>
+                <dl class="space-y-2 text-sm">
+                  <div class="flex justify-between gap-4"><dt class="text-gray-500">Category</dt><dd class="text-right text-gray-900">{{ prod.category?.name || '—' }}</dd></div>
+                  @if (prod.subcategories?.[0]; as subcategory) {
+                    <div class="flex justify-between gap-4"><dt class="text-gray-500">Subcategory</dt><dd class="text-right text-gray-900">{{ subcategory.name }}</dd></div>
+                  }
+                  <div class="flex justify-between gap-4"><dt class="text-gray-500">Brand</dt><dd class="text-right text-gray-900">{{ prod.brand?.name || '—' }}</dd></div>
+                  <div class="flex justify-between gap-4"><dt class="text-gray-500">Items sold</dt><dd class="text-right text-gray-900">{{ prod.sold || 0 }}</dd></div>
+                </dl>
+              </div>
+              <div class="rounded-lg bg-gray-50 p-4">
+                <h3 class="mb-3 font-medium text-gray-900">Product Highlights</h3>
+                <ul class="space-y-2 text-sm text-gray-700">
+                  <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-0.5 text-emerald-600"></i><span>{{ prod.title }}</span></li>
+                  <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-0.5 text-emerald-600"></i><span>By {{ prod.brand?.name || 'FreshCart' }}</span></li>
+                  <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-0.5 text-emerald-600"></i><span>{{ prod.category?.name || 'Quality product' }}</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        } @else if (activeTab() === 'reviews') {
+          <div class="space-y-12">
+            <!-- Summary and breakdown -->
+            <div class="grid grid-cols-1 items-center gap-8 sm:grid-cols-[180px_1fr] md:grid-cols-[200px_1fr]">
+              <!-- Left rating stats -->
+              <div class="flex flex-col items-center justify-center text-center">
+                <span class="text-6xl font-black tracking-tight text-gray-900">{{ prod.ratingsAverage }}</span>
+                <div class="mt-3 flex items-center justify-center gap-1 text-sm text-amber-400">
+                  @for (star of [1, 2, 3, 4, 5]; track star) {
+                    <i [class]="star <= prod.ratingsAverage ? 'fa-solid fa-star' : 'fa-regular fa-star'"></i>
+                  }
+                </div>
+                <p class="mt-2 text-xs text-gray-500">Based on {{ prod.ratingsQuantity }} reviews</p>
+              </div>
+
+              <!-- Right progress bars -->
+              <div class="space-y-3.5">
+                @for (item of starBreakdown(); track item.star) {
+                  <div class="flex items-center gap-3 sm:gap-4">
+                    <div class="w-8 shrink-0 text-left text-xs leading-none text-gray-700">
+                      <div class="font-bold text-gray-900">{{ item.star }}</div>
+                      <div class="mt-0.5 text-[10px] text-gray-400">star</div>
+                    </div>
+                    <div class="h-2.5 flex-1 overflow-hidden rounded-full bg-gray-100">
+                      <div
+                        class="h-full rounded-full bg-amber-400 transition-all duration-300"
+                        [style.width.%]="item.percent"
+                      ></div>
+                    </div>
+                    <span class="w-10 shrink-0 text-right text-xs font-semibold text-gray-500">{{ item.percent }}%</span>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Empty reviews placeholder -->
+            <div class="flex flex-col items-center justify-center py-6 text-center">
+              <span class="mb-3 flex h-12 w-12 items-center justify-center rounded-full text-3xl text-gray-300">
+                <i class="fa-solid fa-star"></i>
+              </span>
+              <p class="text-sm font-medium text-gray-600">Customer reviews will be displayed here.</p>
+              <button
+                type="button"
+                (click)="openWriteReview()"
+                class="mt-2 text-sm font-semibold text-emerald-600 transition hover:text-emerald-700 hover:underline"
+              >
+                Write a Review
+              </button>
+            </div>
+          </div>
+        } @else {
+          <!-- Shipping & Returns tab -->
+          <div class="space-y-6">
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <!-- Shipping Information -->
+              <div class="rounded-2xl bg-emerald-50/70 p-6 sm:p-7">
+                <div class="mb-5 flex items-center gap-3.5">
+                  <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
+                    <i class="fa-solid fa-truck text-base"></i>
+                  </span>
+                  <h3 class="text-lg font-bold text-gray-900">Shipping Information</h3>
+                </div>
+                <ul class="space-y-3.5 text-sm text-gray-700">
+                  <li class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-check text-xs font-bold text-emerald-600"></i>
+                    <span>Free shipping on orders over $50</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-check text-xs font-bold text-emerald-600"></i>
+                    <span>Standard delivery: 3-5 business days</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-check text-xs font-bold text-emerald-600"></i>
+                    <span>Express delivery available (1-2 business days)</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-check text-xs font-bold text-emerald-600"></i>
+                    <span>Track your order in real-time</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Returns & Refunds -->
+              <div class="rounded-2xl bg-emerald-50/70 p-6 sm:p-7">
+                <div class="mb-5 flex items-center gap-3.5">
+                  <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
+                    <i class="fa-solid fa-rotate-left text-base"></i>
+                  </span>
+                  <h3 class="text-lg font-bold text-gray-900">Returns & Refunds</h3>
+                </div>
+                <ul class="space-y-3.5 text-sm text-gray-700">
+                  <li class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-check text-xs font-bold text-emerald-600"></i>
+                    <span>30-day hassle-free returns</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-check text-xs font-bold text-emerald-600"></i>
+                    <span>Full refund or exchange available</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-check text-xs font-bold text-emerald-600"></i>
+                    <span>Free return shipping on defective items</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-check text-xs font-bold text-emerald-600"></i>
+                    <span>Easy online return process</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Buyer Protection Guarantee -->
+            <div class="flex flex-col items-start gap-4 rounded-2xl bg-gray-50/80 p-5 sm:flex-row sm:items-center sm:p-6">
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-200 text-gray-700">
+                <i class="fa-solid fa-shield-halved text-base"></i>
+              </span>
+              <div>
+                <h4 class="text-sm font-bold text-gray-900 sm:text-base">Buyer Protection Guarantee</h4>
+                <p class="mt-0.5 text-xs text-gray-500 sm:text-sm">
+                  Get a full refund if your order doesn't arrive or isn't as described. We ensure your shopping experience is safe and secure.
+                </p>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    @if (isRelatedProductsLoading() || relatedProducts().length > 0) {
+      <section class="space-y-6">
+        <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="h-6 w-1.5 rounded-full bg-emerald-600"></span>
+            <h2 class="text-xl font-bold text-gray-900 sm:text-2xl">You May Also <span class="text-emerald-600">Like</span></h2>
+          </div>
+          <a routerLink="/products" [queryParams]="{ category: prod.category?._id }" class="text-sm font-medium text-emerald-600 hover:text-emerald-700">View all</a>
+        </div>
+        @if (isRelatedProductsLoading()) {
+          <div role="status" aria-label="Loading related products" class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            @for (item of [1, 2, 3, 4, 5]; track item) {
+              <div class="min-h-[320px] animate-pulse rounded-xl border border-gray-100 bg-white p-4">
+                <div class="aspect-square rounded-xl bg-gray-200"></div>
+                <div class="mt-4 h-3 w-1/3 rounded bg-gray-200"></div>
+                <div class="mt-2 h-4 w-3/4 rounded bg-gray-200"></div>
+                <div class="mt-6 h-9 rounded-xl bg-gray-200"></div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            @for (related of relatedProducts(); track related._id || related.id) {
+              <app-product-card [product]="related" />
+            }
+          </div>
+        }
+      </section>
+    }
+
+    @if (isReviewModalOpen()) {
+      <div class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-950/50 p-4" (click)="closeWriteReview()">
+        <div role="dialog" aria-modal="true" aria-labelledby="review-dialog-title" class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl sm:p-7" (click)="$event.stopPropagation()">
+          <div class="mb-5 flex items-start justify-between gap-4">
+            <div>
+              <h2 id="review-dialog-title" class="text-lg font-extrabold text-gray-900">Write a Review</h2>
+              <p class="mt-1 text-xs text-gray-500">Share your experience with {{ prod.title }}</p>
+            </div>
+            <button type="button" (click)="closeWriteReview()" aria-label="Close review dialog" class="text-gray-400 hover:text-gray-700">
+              <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-gray-700">Rating</label>
+              <div class="flex items-center gap-1.5 text-2xl text-amber-400">
+                @for (star of [1, 2, 3, 4, 5]; track star) {
+                  <button type="button" (click)="userReviewRating.set(star)" class="transition hover:scale-110">
+                    <i [class]="star <= userReviewRating() ? 'fa-solid fa-star' : 'fa-regular fa-star'"></i>
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div>
+              <label for="review-comment" class="mb-1.5 block text-xs font-semibold text-gray-700">Your Review</label>
+              <textarea
+                id="review-comment"
+                rows="4"
+                [value]="userReviewComment()"
+                (input)="userReviewComment.set($any($event.target).value)"
+                placeholder="What did you like or dislike? How was the quality?"
+                class="w-full resize-none rounded-xl border border-gray-200 p-3 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20"
+              ></textarea>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                (click)="closeWriteReview()"
+                class="rounded-xl border border-gray-200 px-4 py-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                (click)="submitReview()"
+                [disabled]="isSubmittingReview()"
+                class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:opacity-60"
+              >
+                @if (isSubmittingReview()) {
+                  <i class="fa-solid fa-circle-notch fa-spin"></i> Submitting...
+                } @else {
+                  Submit Review
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,27 @@
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5 max-w-sm pointer-events-none">
+      @for (toast of toastService.toasts(); track toast.id) {
+        <div
+          class="pointer-events-auto flex items-center justify-between gap-3 p-4 rounded-2xl shadow-xl border text-sm font-semibold transition-all transform animate-slide-in"
+          [class]="getToastClasses(toast.type)"
+        >
+          <div class="flex items-center gap-2.5">
+            @if (toast.type === 'success') {
+              <i class="fa-solid fa-circle-check text-base"></i>
+            } @else if (toast.type === 'error') {
+              <i class="fa-solid fa-circle-exclamation text-base"></i>
+            } @else {
+              <i class="fa-solid fa-circle-info text-base"></i>
+            }
+            <span>{{ toast.message }}</span>
+          </div>
+          <button mat-icon-button
+            type="button"
+            aria-label="Dismiss notification"
+            (click)="toastService.remove(toast.id)"
+            class="text-current opacity-60 hover:opacity-100 transition-opacity ml-2"
+          >
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+      }
+    </div>

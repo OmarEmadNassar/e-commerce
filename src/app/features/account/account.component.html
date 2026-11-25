@@ -1,0 +1,297 @@
+<div class="-mt-8 space-y-8 pb-12">
+  <section class="relative -mx-4 overflow-hidden bg-gradient-to-r from-emerald-600 to-green-400 px-4 py-8 text-white shadow-sm sm:-mx-6 sm:px-6 lg:-mx-4 lg:px-4">
+    <div class="relative z-10">
+      <p class="mb-5 text-sm font-medium text-emerald-50">
+        <a routerLink="/home" class="hover:underline">Home</a>
+        <span class="mx-2">/</span>
+        My Account
+      </p>
+      <div class="flex items-center gap-5">
+        <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/20 text-3xl">
+          <i class="fa-solid fa-user"></i>
+        </span>
+        <div>
+          <h1 class="text-3xl font-black tracking-tight">My Account</h1>
+          <p class="mt-1 text-sm text-emerald-50">Manage your addresses and account settings</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid gap-8 md:grid-cols-[288px_minmax(0,1fr)]">
+    <aside class="h-fit overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+      <h2 class="border-b border-gray-100 px-5 py-4 font-extrabold text-gray-900">My Account</h2>
+      <nav class="space-y-1 p-2" aria-label="Account sections">
+        <button
+          type="button"
+          (click)="activeSection.set('addresses')"
+          [class]="activeSection() === 'addresses' ? 'bg-emerald-50 text-emerald-800' : 'text-gray-700 hover:bg-gray-50'"
+          class="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition-colors hover:bg-emerald-50 hover:text-emerald-800"
+        >
+          <span [class]="activeSection() === 'addresses' ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-500'" class="flex h-9 w-9 items-center justify-center rounded-lg transition-colors">
+            <i class="fa-solid fa-location-dot"></i>
+          </span>
+          <span class="flex-1">My Addresses</span>
+          <i class="fa-solid fa-chevron-right text-xs" [class.text-emerald-600]="activeSection() === 'addresses'" [class.text-gray-400]="activeSection() !== 'addresses'"></i>
+        </button>
+        <button
+          type="button"
+          (click)="activeSection.set('settings')"
+          [class]="activeSection() === 'settings' ? 'bg-emerald-50 text-emerald-800' : 'text-gray-700 hover:bg-gray-50'"
+          class="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition-colors hover:bg-emerald-50 hover:text-emerald-800"
+        >
+          <span [class]="activeSection() === 'settings' ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-500'" class="flex h-9 w-9 items-center justify-center rounded-lg transition-colors">
+            <i class="fa-solid fa-gear"></i>
+          </span>
+          <span class="flex-1">Settings</span>
+          <i class="fa-solid fa-chevron-right text-xs" [class.text-emerald-600]="activeSection() === 'settings'" [class.text-gray-400]="activeSection() !== 'settings'"></i>
+        </button>
+      </nav>
+    </aside>
+
+    <section class="min-w-0">
+      @if (activeSection() === 'addresses') {
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-gray-900">My Addresses</h2>
+            <p class="mt-1 text-sm text-gray-500">Manage your saved delivery addresses</p>
+          </div>
+          @if (addresses().length > 0) {
+            <button type="button" (click)="openAddressForm()" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700">
+              <i class="fa-solid fa-plus mr-2"></i>Add Address
+            </button>
+          }
+        </div>
+
+        @if (isLoading()) {
+          <div class="flex min-h-72 items-center justify-center rounded-3xl border border-gray-100 bg-white text-emerald-600">
+            <i class="fa-solid fa-circle-notch fa-spin text-2xl" aria-label="Loading addresses"></i>
+          </div>
+        } @else if (errorMessage() && addresses().length === 0) {
+          <div role="alert" class="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+            <p>{{ errorMessage() }}</p>
+            <button type="button" (click)="loadAddresses()" class="mt-4 font-bold underline">Try again</button>
+          </div>
+        } @else if (addresses().length === 0) {
+          <div class="flex min-h-[345px] flex-col items-center justify-center rounded-3xl border border-gray-100 bg-white px-6 py-10 text-center">
+            <span class="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-gray-100 text-2xl text-gray-400">
+              <i class="fa-solid fa-location-dot"></i>
+            </span>
+            <h3 class="text-lg font-extrabold text-gray-900">No Addresses Yet</h3>
+            <p class="mt-2 max-w-sm text-sm leading-6 text-gray-500">Add your first delivery address to make checkout faster and easier.</p>
+            <button type="button" (click)="openAddressForm()" class="mt-6 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700">
+              <i class="fa-solid fa-plus mr-2"></i>Add Your First Address
+            </button>
+          </div>
+        } @else {
+          @if (errorMessage()) {
+            <p role="alert" class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ errorMessage() }}</p>
+          }
+          <div class="grid gap-4 sm:grid-cols-2">
+            @for (address of addresses(); track address._id) {
+              <article class="flex items-start gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md sm:gap-4">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                  <i class="fa-solid fa-location-dot"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <h3 class="truncate text-sm font-bold text-gray-900">{{ address.name || 'Delivery Address' }}</h3>
+                      <p class="mt-1 truncate text-xs text-gray-500">{{ address.details }}</p>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-1">
+                      <button type="button" (click)="openAddressForm(address)" [attr.aria-label]="'Edit ' + (address.name || 'address')" class="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 text-gray-600 transition hover:bg-emerald-50 hover:text-emerald-700">
+                        <i class="fa-solid fa-pen text-xs"></i>
+                      </button>
+                      <button type="button" (click)="removeAddress(address._id)" [disabled]="deletingAddressId() === address._id" [attr.aria-label]="'Remove ' + (address.name || 'address')" class="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 text-gray-600 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50">
+                        @if (deletingAddressId() === address._id) {
+                          <i class="fa-solid fa-circle-notch fa-spin text-xs"></i>
+                        } @else {
+                          <i class="fa-solid fa-trash text-xs"></i>
+                        }
+                      </button>
+                    </div>
+                  </div>
+                  <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-500">
+                    <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-phone text-gray-400"></i>{{ address.phone }}</span>
+                    <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-building text-gray-400"></i>{{ address.city }}</span>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      } @else {
+        <div class="mb-5">
+            <h2 class="text-xl font-extrabold text-gray-900">Account Settings</h2>
+            <p class="mt-1 text-sm text-gray-500">Update your profile information and change your password</p>
+        </div>
+          <div class="space-y-5">
+            <section class="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
+              <div class="p-6 sm:p-8">
+                <div class="mb-6 flex items-center gap-4">
+                  <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700"><i class="fa-solid fa-user"></i></span>
+                  <div>
+                    <h3 class="font-extrabold text-gray-900">Profile Information</h3>
+                    <p class="text-sm text-gray-500">Update your personal details</p>
+                  </div>
+                </div>
+                @if (isLoadingProfile()) {
+                  <div role="status" aria-label="Loading profile information" class="space-y-4 animate-pulse">
+                    <div class="h-11 rounded-xl bg-gray-100"></div>
+                    <div class="h-11 rounded-xl bg-gray-100"></div>
+                    <div class="h-11 rounded-xl bg-gray-100"></div>
+                    <div class="h-11 w-36 rounded-xl bg-gray-100"></div>
+                  </div>
+                } @else {
+                  @if (profileErrorMessage()) {
+                    <div role="alert" class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                      <span>{{ profileErrorMessage() }}</span>
+                      <button type="button" (click)="loadProfile()" class="font-bold underline">Try again</button>
+                    </div>
+                  }
+                  @if (profileSuccessMessage()) {
+                    <p role="status" class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ profileSuccessMessage() }}</p>
+                  }
+                  <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="space-y-4">
+                    <div>
+                      <label for="profile-name" class="mb-1.5 block text-sm font-medium text-gray-700">Full Name</label>
+                      <input id="profile-name" type="text" formControlName="name" autocomplete="name" class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20" />
+                    </div>
+                    <div>
+                      <label for="profile-email" class="mb-1.5 block text-sm font-medium text-gray-700">Email Address</label>
+                      <input id="profile-email" type="email" formControlName="email" autocomplete="email" class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20" />
+                    </div>
+                    <div>
+                      <label for="profile-phone" class="mb-1.5 block text-sm font-medium text-gray-700">Phone Number</label>
+                      <input id="profile-phone" type="tel" formControlName="phone" autocomplete="tel" placeholder="01xxxxxxxxx" class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20" />
+                    </div>
+                    @if (profileForm.invalid && profileForm.touched) {
+                      <p class="text-xs text-red-600">Enter a name, valid email address, and valid Egyptian phone number.</p>
+                    }
+                    <button type="submit" [disabled]="isSavingProfile()" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
+                      @if (isSavingProfile()) { <i class="fa-solid fa-circle-notch fa-spin"></i> Saving... } @else { <i class="fa-solid fa-floppy-disk"></i> Save Changes }
+                    </button>
+                  </form>
+                }
+              </div>
+              <div class="border-t border-gray-100 bg-gray-50/80 px-6 py-5 sm:px-8">
+                <h4 class="mb-4 text-sm font-bold text-gray-900">Account Information</h4>
+                @if (isLoadingProfile()) {
+                  <div role="status" aria-label="Loading account information" class="space-y-3 animate-pulse">
+                    <div class="h-4 w-full rounded bg-gray-200"></div>
+                    <div class="h-4 w-2/3 rounded bg-gray-200"></div>
+                  </div>
+                } @else {
+                  <div class="space-y-3 text-sm">
+                    <div class="flex items-center justify-between gap-4"><span class="text-gray-500">User ID</span><span class="break-all font-mono text-xs text-gray-700">{{ authService.currentUser()?._id || '—' }}</span></div>
+                    <div class="flex items-center justify-between gap-4"><span class="text-gray-500">Role</span><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">{{ authService.currentUser()?.role || 'User' }}</span></div>
+                  </div>
+                }
+              </div>
+            </section>
+
+            <section class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
+              <div class="mb-6 flex items-center gap-4">
+                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-600"><i class="fa-solid fa-lock"></i></span>
+                <div>
+                  <h3 class="font-extrabold text-gray-900">Change Password</h3>
+                  <p class="text-sm text-gray-500">Update your account password</p>
+                </div>
+              </div>
+              @if (passwordErrorMessage()) {
+                <p role="alert" class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ passwordErrorMessage() }}</p>
+              }
+              @if (passwordSuccessMessage()) {
+                <p role="status" class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ passwordSuccessMessage() }}</p>
+              }
+              <form [formGroup]="changePasswordForm" (ngSubmit)="changePassword()" class="space-y-4">
+                <div>
+                  <label for="current-password" class="mb-1.5 block text-sm font-medium text-gray-700">Current Password</label>
+                  <div class="relative">
+                    <input id="current-password" [type]="showCurrentPassword() ? 'text' : 'password'" formControlName="currentPassword" autocomplete="current-password" placeholder="Enter your current password" class="w-full rounded-xl border border-gray-200 py-3 pl-4 pr-12 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20" />
+                    <button type="button" (click)="showCurrentPassword.set(!showCurrentPassword())" [attr.aria-label]="showCurrentPassword() ? 'Hide current password' : 'Show current password'" class="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-emerald-700">
+                      <i [class]="showCurrentPassword() ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label for="new-password" class="mb-1.5 block text-sm font-medium text-gray-700">New Password</label>
+                  <div class="relative">
+                    <input id="new-password" [type]="showNewPassword() ? 'text' : 'password'" formControlName="password" autocomplete="new-password" placeholder="Enter your new password" class="w-full rounded-xl border border-gray-200 py-3 pl-4 pr-12 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20" />
+                    <button type="button" (click)="showNewPassword.set(!showNewPassword())" [attr.aria-label]="showNewPassword() ? 'Hide new password' : 'Show new password'" class="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-emerald-700">
+                      <i [class]="showNewPassword() ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
+                    </button>
+                  </div>
+                  <p class="mt-1 text-xs text-gray-500">Must be at least 6 characters.</p>
+                </div>
+                <div>
+                  <label for="confirm-new-password" class="mb-1.5 block text-sm font-medium text-gray-700">Confirm New Password</label>
+                  <div class="relative">
+                    <input id="confirm-new-password" [type]="showConfirmPassword() ? 'text' : 'password'" formControlName="rePassword" autocomplete="new-password" placeholder="Confirm your new password" class="w-full rounded-xl border border-gray-200 py-3 pl-4 pr-12 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20" />
+                    <button type="button" (click)="showConfirmPassword.set(!showConfirmPassword())" [attr.aria-label]="showConfirmPassword() ? 'Hide confirmation password' : 'Show confirmation password'" class="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-emerald-700">
+                      <i [class]="showConfirmPassword() ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
+                    </button>
+                  </div>
+                </div>
+                @if (changePasswordForm.errors?.['mismatch'] && changePasswordForm.get('rePassword')?.touched) {
+                  <p class="text-xs text-red-600">The new passwords do not match.</p>
+                }
+                <button type="submit" [disabled]="isChangingPassword()" class="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-amber-600/20 transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-60">
+                  @if (isChangingPassword()) { <i class="fa-solid fa-circle-notch fa-spin"></i> Updating... } @else { <i class="fa-solid fa-lock"></i> Change Password }
+                </button>
+              </form>
+            </section>
+          </div>
+      }
+    </section>
+  </div>
+
+  @if (isAddressFormOpen()) {
+    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-950/50 p-4" (click)="closeAddressForm()">
+      <section role="dialog" aria-modal="true" aria-labelledby="address-dialog-title" class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl sm:p-8" (click)="$event.stopPropagation()">
+        <div class="mb-6 flex items-start justify-between gap-4">
+          <div>
+            <h2 id="address-dialog-title" class="text-xl font-extrabold text-gray-900">{{ editingAddressId() ? 'Edit Delivery Address' : 'Add Delivery Address' }}</h2>
+            <p class="mt-1 text-sm text-gray-500">{{ editingAddressId() ? 'Update your saved delivery address.' : 'Save an address for a faster checkout.' }}</p>
+          </div>
+          <button type="button" (click)="closeAddressForm()" aria-label="Close address form" class="text-gray-400 hover:text-gray-700">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+        <form [formGroup]="addressForm" (ngSubmit)="saveAddress()" class="space-y-4">
+          <div>
+            <label for="address-name" class="mb-1.5 block text-sm font-semibold text-gray-700">Address Name</label>
+            <input id="address-name" formControlName="name" placeholder="Home or Work" class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20" />
+          </div>
+          <div>
+            <label for="address-details" class="mb-1.5 block text-sm font-semibold text-gray-700">Street Address</label>
+            <input id="address-details" formControlName="details" placeholder="Building, street, and apartment" class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20" />
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="address-city" class="mb-1.5 block text-sm font-semibold text-gray-700">City</label>
+              <input id="address-city" formControlName="city" placeholder="Cairo" class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20" />
+            </div>
+            <div>
+              <label for="address-phone" class="mb-1.5 block text-sm font-semibold text-gray-700">Phone</label>
+              <input id="address-phone" type="tel" formControlName="phone" placeholder="01012345678" class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20" />
+            </div>
+          </div>
+          @if (addressForm.invalid && addressForm.touched) {
+            <p class="text-xs text-red-600">Enter a name, street address, city, and valid phone number.</p>
+          }
+          @if (formErrorMessage()) {
+            <p role="alert" class="text-sm text-red-600">{{ formErrorMessage() }}</p>
+          }
+          <div class="flex justify-end gap-3 pt-2">
+            <button type="button" (click)="closeAddressForm()" class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
+            <button type="submit" [disabled]="isSavingAddress()" class="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60">
+              @if (isSavingAddress()) { Saving... } @else if (editingAddressId()) { Update Address } @else { Save Address }
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</div>
