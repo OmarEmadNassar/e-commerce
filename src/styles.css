@@ -232,3 +232,17 @@ swiper-container::part(button-next):hover {
     transition: none;
   }
 }
+
+
+
+/* Changes the highlight color for all selected text */
+::selection {
+  background-color: #059669; /* Replace with your desired background color */
+  color: #ffffff;            /* Replace with your desired text color */
+}
+
+/* Optional: For older Firefox versions */
+::-moz-selection {
+  background-color: #059669;
+  color: #ffffff;
+}

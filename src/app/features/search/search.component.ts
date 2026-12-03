@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Brand } from '../../core/models/brand.interface';
@@ -14,7 +14,7 @@ import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-search',
-  imports: [RouterLink, FormsModule, ProductCardComponent, DecimalPipe, CurrencyPipe],
+  imports: [RouterLink, FormsModule, ProductCardComponent, CurrencyPipe],
   templateUrl: './search.component.html'
 })
 export class SearchComponent implements OnInit {
