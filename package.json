@@ -27,6 +27,7 @@
     "@fortawesome/free-solid-svg-icons": "^5.15.4",
     "express": "^5.1.0",
     "ngx-cookie-service": "^22.2.0",
+    "ngx-spinner": "^22.0.1",
     "rxjs": "~7.8.0",
     "swiper": "^14.4.0",
     "tslib": "^2.3.0"

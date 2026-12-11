@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-forgot-password',
@@ -11,6 +12,7 @@ import { AuthService } from '../../../core/services/auth.service';
 export class ForgotPasswordComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   readonly currentStep = signal<1 | 2 | 3>(1);
   readonly isLoading = signal<boolean>(false);
@@ -24,7 +26,7 @@ export class ForgotPasswordComponent {
   });
 
   readonly step2Form = new FormGroup({
-    resetCode: new FormControl('', [Validators.required])
+    resetCode: new FormControl('', [Validators.required, Validators.minLength(6), Validators.maxLength(6)])
   });
 
   readonly step3Form = new FormGroup({
@@ -45,11 +47,18 @@ export class ForgotPasswordComponent {
         this.isLoading.set(false);
         if (res.statusMsg === 'success') {
           this.currentStep.set(2);
+          this.toastService.show('Password reset code sent.');
+        } else {
+          const message = res.message || 'Failed to send reset code. Please check your email.';
+          this.errorMessage.set(message);
+          this.toastService.show(message, 'error');
         }
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMessage.set(err.error?.message || 'Failed to send reset code. Please check your email.');
+        const message = err.error?.message || 'Failed to send reset code. Please check your email.';
+        this.errorMessage.set(message);
+        this.toastService.show(message, 'error');
       }
     });
   }
@@ -66,10 +75,13 @@ export class ForgotPasswordComponent {
       next: () => {
         this.isResending.set(false);
         this.statusMessage.set('A new verification code was sent.');
+        this.toastService.show('A new verification code was sent.');
       },
       error: (err) => {
         this.isResending.set(false);
-        this.errorMessage.set(err.error?.message || 'Failed to resend the code. Please try again.');
+        const message = err.error?.message || 'Failed to resend the code. Please try again.';
+        this.errorMessage.set(message);
+        this.toastService.show(message, 'error');
       }
     });
   }
@@ -95,11 +107,18 @@ export class ForgotPasswordComponent {
         this.isLoading.set(false);
         if (res.status === 'Success') {
           this.currentStep.set(3);
+          this.toastService.show('Verification code confirmed.');
+        } else {
+          const message = res.message || 'Reset code is invalid or has expired.';
+          this.errorMessage.set(message);
+          this.toastService.show(message, 'error');
         }
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMessage.set(err.error?.message || 'Reset code is invalid or has expired.');
+        const message = err.error?.message || 'Reset code is invalid or has expired.';
+        this.errorMessage.set(message);
+        this.toastService.show(message, 'error');
       }
     });
   }
@@ -118,11 +137,14 @@ export class ForgotPasswordComponent {
     this.authService.resetPassword(payload).subscribe({
       next: () => {
         this.isLoading.set(false);
+        this.toastService.show('Your password has been reset successfully.');
         // authService.resetPassword() automatically saves token and navigates to /home
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMessage.set(err.error?.message || 'Failed to reset password. Please try again.');
+        const message = err.error?.message || 'Failed to reset password. Please try again.';
+        this.errorMessage.set(message);
+        this.toastService.show(message, 'error');
       }
     });
   }

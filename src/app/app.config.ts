@@ -6,6 +6,7 @@ import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 import {CookieService} from 'ngx-cookie-service';
+import { ngxSpinnerInterceptor, provideNgxSpinnerHttpConfig } from 'ngx-spinner';
 
 
 export const appConfig: ApplicationConfig = {
@@ -18,6 +19,9 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'top' })
     ),
     provideClientHydration(),
-    provideHttpClient(withFetch(), withInterceptors([authInterceptor, errorInterceptor]))
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor, ngxSpinnerInterceptor, errorInterceptor])),
+    provideNgxSpinnerHttpConfig({
+      spinner: { type: 'ball-scale-multiple', color: '#059669' }
+    })
   ]
 };

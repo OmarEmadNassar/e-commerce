@@ -6,6 +6,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { MatButtonModule } from '@angular/material/button';
 import { FormsModule } from '@angular/forms';
+import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-cart',
@@ -16,6 +17,7 @@ export class CartComponent implements OnInit {
   readonly authService = inject(AuthService);
   private readonly cartService = inject(CartService);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   readonly isLoading = signal<boolean>(true);
   readonly isClearing = signal<boolean>(false);
@@ -74,7 +76,9 @@ export class CartComponent implements OnInit {
     this.cartService.updateQuantity(productId, newCount).subscribe({
       next: () => this.finishProductAction('update', productId),
       error: (error) => {
-        this.errorMessage.set(error.error?.message || 'We could not update this item.');
+        const message = error.error?.message || 'We could not update this item.';
+        this.errorMessage.set(message);
+        this.toastService.show(message, 'error');
         this.finishProductAction('update', productId);
       }
     });
@@ -93,9 +97,14 @@ export class CartComponent implements OnInit {
     this.removingProductIds.update((ids) => [...ids, productId]);
     this.errorMessage.set('');
     this.cartService.removeItem(productId).subscribe({
-      next: () => this.finishProductAction('remove', productId),
+      next: () => {
+        this.finishProductAction('remove', productId);
+        this.toastService.show('Item removed from cart.');
+      },
       error: (error) => {
-        this.errorMessage.set(error.error?.message || 'We could not remove this item.');
+        const message = error.error?.message || 'We could not remove this item.';
+        this.errorMessage.set(message);
+        this.toastService.show(message, 'error');
         this.finishProductAction('remove', productId);
       }
     });
@@ -112,9 +121,12 @@ export class CartComponent implements OnInit {
       next: () => {
         this.isClearing.set(false);
         this.errorMessage.set('');
+        this.toastService.show('Cart cleared.');
       },
       error: (error) => {
-        this.errorMessage.set(error.error?.message || 'We could not clear your cart.');
+        const message = error.error?.message || 'We could not clear your cart.';
+        this.errorMessage.set(message);
+        this.toastService.show(message, 'error');
         this.isClearing.set(false);
       }
     });

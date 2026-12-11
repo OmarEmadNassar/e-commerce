@@ -6,6 +6,7 @@ import { finalize, TimeoutError, timeout } from 'rxjs';
 import { Address } from '../../core/models/address.interface';
 import { AuthService } from '../../core/services/auth.service';
 import { AddressesService } from '../../core/services/addresses.service';
+import { ToastService } from '../../core/services/toast.service';
 
 function passwordMatchValidator(group: AbstractControl) {
   const password = group.get('password')?.value;
@@ -21,6 +22,7 @@ function passwordMatchValidator(group: AbstractControl) {
 export class AccountComponent implements OnInit {
   readonly authService = inject(AuthService);
   private readonly addressesService = inject(AddressesService);
+  private readonly toastService = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -36,10 +38,9 @@ export class AccountComponent implements OnInit {
   readonly isSavingProfile = signal(false);
   readonly isLoadingProfile = signal(true);
   readonly isChangingPassword = signal(false);
+  readonly profileLoadErrorMessage = signal('');
   readonly profileErrorMessage = signal('');
-  readonly profileSuccessMessage = signal('');
   readonly passwordErrorMessage = signal('');
-  readonly passwordSuccessMessage = signal('');
   readonly showCurrentPassword = signal(false);
   readonly showNewPassword = signal(false);
   readonly showConfirmPassword = signal(false);
@@ -88,7 +89,7 @@ export class AccountComponent implements OnInit {
 
   loadProfile(): void {
     this.isLoadingProfile.set(true);
-    this.profileErrorMessage.set('');
+    this.profileLoadErrorMessage.set('');
     this.authService.getMe().pipe(
       timeout({ first: 15000 }),
       finalize(() => this.isLoadingProfile.set(false))
@@ -96,7 +97,7 @@ export class AccountComponent implements OnInit {
       next: (res) => {
         const user = res?.data || res?.user;
         if (!user) {
-          this.profileErrorMessage.set('The profile service returned an unexpected response. Please try again.');
+          this.profileLoadErrorMessage.set('The profile service returned an unexpected response. Please try again.');
           return;
         }
         this.profileForm.patchValue({
@@ -106,7 +107,7 @@ export class AccountComponent implements OnInit {
         });
       },
       error: (error) => {
-        this.profileErrorMessage.set(
+        this.profileLoadErrorMessage.set(
           error instanceof TimeoutError
             ? 'Loading your profile timed out. Check your connection and try again.'
             : error.error?.message || 'We could not load your profile information.'
@@ -123,7 +124,6 @@ export class AccountComponent implements OnInit {
 
     this.isSavingProfile.set(true);
     this.profileErrorMessage.set('');
-    this.profileSuccessMessage.set('');
     const formValue = this.profileForm.getRawValue();
     const payload = {
       name: formValue.name.trim(),
@@ -138,7 +138,9 @@ export class AccountComponent implements OnInit {
       next: (res) => {
         const user = res?.data || res?.user;
         if (!user) {
-          this.profileErrorMessage.set('The profile service returned an unexpected response. Please try again.');
+          const message = 'The profile service returned an unexpected response. Please try again.';
+          this.profileErrorMessage.set(message);
+          this.toastService.show(message, 'error');
           return;
         }
         this.profileForm.patchValue({
@@ -146,14 +148,15 @@ export class AccountComponent implements OnInit {
           email: user.email,
           phone: user.phone ?? ''
         });
-        this.profileSuccessMessage.set('Your profile information has been updated.');
+        this.toastService.show('Account information updated successfully.');
       },
       error: (error) => {
-        this.profileErrorMessage.set(
+        const message =
           error instanceof TimeoutError
             ? 'Saving your profile timed out. Check your connection before trying again.'
-            : error.error?.message || 'Failed to update profile'
-        );
+            : error.error?.message || 'Failed to update profile';
+        this.profileErrorMessage.set(message);
+        this.toastService.show(message, 'error');
       }
     });
   }
@@ -166,22 +169,25 @@ export class AccountComponent implements OnInit {
 
     this.isChangingPassword.set(true);
     this.passwordErrorMessage.set('');
-    this.passwordSuccessMessage.set('');
     this.authService.changeMyPassword(this.changePasswordForm.getRawValue()).subscribe({
       next: () => {
         this.changePasswordForm.reset();
-        this.passwordSuccessMessage.set('Your password has been changed.');
+        this.toastService.show('Password changed successfully.');
         this.isChangingPassword.set(false);
       },
       error: (error) => {
-        this.passwordErrorMessage.set(error.error?.message || 'We could not change your password. Please try again.');
+        const message = error.error?.message || 'We could not change your password. Please try again.';
+        this.passwordErrorMessage.set(message);
+        this.toastService.show(message, 'error');
         this.isChangingPassword.set(false);
       }
     });
   }
 
-  loadAddresses(): void {
-    this.isLoading.set(true);
+  loadAddresses(showLoading = true): void {
+    if (showLoading) {
+      this.isLoading.set(true);
+    }
     this.errorMessage.set('');
     this.addressesService.getAddresses().subscribe({
       next: (res) => {
@@ -231,18 +237,17 @@ export class AccountComponent implements OnInit {
       : this.addressesService.addAddress(this.addressForm.getRawValue());
 
     request.subscribe({
-      next: (res) => {
-        this.addresses.update((addresses) =>
-          addressId
-            ? addresses.map((address) => address._id === addressId ? res.data : address)
-            : [...addresses, res.data]
-        );
+      next: () => {
         this.closeAddressForm();
+        this.toastService.show(addressId ? 'Address updated successfully.' : 'Address added successfully.');
         this.isSavingAddress.set(false);
+        this.loadAddresses(false);
       },
       error: (error) => {
         const action = addressId ? 'update' : 'save';
-        this.formErrorMessage.set(error.error?.message || `We could not ${action} this address. Please try again.`);
+        const message = error.error?.message || `We could not ${action} this address. Please try again.`;
+        this.formErrorMessage.set(message);
+        this.toastService.show(message, 'error');
         this.isSavingAddress.set(false);
       }
     });
@@ -254,10 +259,13 @@ export class AccountComponent implements OnInit {
     this.addressesService.deleteAddress(addressId).subscribe({
       next: () => {
         this.addresses.update((addresses) => addresses.filter((address) => address._id !== addressId));
+        this.toastService.show('Address removed successfully.');
         this.deletingAddressId.set(null);
       },
       error: (error) => {
-        this.errorMessage.set(error.error?.message || 'We could not remove this address. Please try again.');
+        const message = error.error?.message || 'We could not remove this address. Please try again.';
+        this.errorMessage.set(message);
+        this.toastService.show(message, 'error');
         this.deletingAddressId.set(null);
       }
     });

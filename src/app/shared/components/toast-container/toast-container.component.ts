@@ -1,10 +1,8 @@
 import { Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-toast-container',
-  imports: [MatButtonModule],
   templateUrl: './toast-container.component.html'
 })
 export class ToastContainerComponent {

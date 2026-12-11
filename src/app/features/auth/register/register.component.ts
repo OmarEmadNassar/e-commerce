@@ -9,6 +9,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { MatButtonModule } from '@angular/material/button';
+import { ToastService } from '../../../core/services/toast.service';
 
 function passwordMatchValidator(group: AbstractControl) {
   const password = group.get('password')?.value;
@@ -24,6 +25,7 @@ function passwordMatchValidator(group: AbstractControl) {
 export class RegisterComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   readonly isLoading = signal<boolean>(false);
   readonly errorMessage = signal<string>('');
@@ -97,12 +99,19 @@ export class RegisterComponent {
       next: (res) => {
         this.isLoading.set(false);
         if (res.message === 'success') {
+          this.toastService.show('Account created successfully. Please sign in.');
           this.router.navigate(['/login']);
+        } else {
+          const message = res.message || 'We could not create your account. Please try again.';
+          this.errorMessage.set(message);
+          this.toastService.show(message, 'error');
         }
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMessage.set(err.error?.message || 'An unexpected error occurred. Please try again.');
+        const message = err.error?.message || 'An unexpected error occurred. Please try again.';
+        this.errorMessage.set(message);
+        this.toastService.show(message, 'error');
       }
     });
   }

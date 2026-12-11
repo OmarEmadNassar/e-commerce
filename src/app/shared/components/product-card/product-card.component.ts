@@ -79,13 +79,31 @@ export class ProductCardComponent {
 
     if (this.isInWishlist()) {
       this.wishlistService.removeFromWishlist(id).subscribe({
-        next: () => this.isWishlistLoading.set(false),
-        error: () => this.isWishlistLoading.set(false)
+        next: () => {
+          this.isWishlistLoading.set(false);
+          this.toastService.show('Item removed from wishlist.');
+        },
+        error: (error) => {
+          this.isWishlistLoading.set(false);
+          this.toastService.show(
+            error.error?.message || 'We could not remove this item from your wishlist.',
+            'error'
+          );
+        }
       });
     } else {
       this.wishlistService.addToWishlist(id).subscribe({
-        next: () => this.isWishlistLoading.set(false),
-        error: () => this.isWishlistLoading.set(false)
+        next: () => {
+          this.isWishlistLoading.set(false);
+          this.toastService.show('Item added to wishlist.');
+        },
+        error: (error) => {
+          this.isWishlistLoading.set(false);
+          this.toastService.show(
+            error.error?.message || 'We could not add this item to your wishlist.',
+            'error'
+          );
+        }
       });
     }
   }

@@ -1,7 +1,7 @@
-    <div class="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5 max-w-sm pointer-events-none">
+    <div class="fixed top-6 right-6 z-50 flex flex-col gap-2.5 max-w-sm pointer-events-none">
       @for (toast of toastService.toasts(); track toast.id) {
         <div
-          class="pointer-events-auto flex items-center justify-between gap-3 p-4 rounded-2xl shadow-xl border text-sm font-semibold transition-all transform animate-slide-in"
+          class="pointer-events-auto relative flex items-center gap-3 rounded-2xl border p-4 pr-14 text-sm font-semibold shadow-xl transition-all transform animate-slide-in"
           [class]="getToastClasses(toast.type)"
         >
           <div class="flex items-center gap-2.5">
@@ -14,11 +14,11 @@
             }
             <span>{{ toast.message }}</span>
           </div>
-          <button mat-icon-button
+          <button
             type="button"
             aria-label="Dismiss notification"
             (click)="toastService.remove(toast.id)"
-            class="text-current opacity-60 hover:opacity-100 transition-opacity ml-2"
+            class="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-current opacity-60 transition-opacity hover:bg-white/15 hover:opacity-100"
           >
             <i class="fa-solid fa-xmark text-xs"></i>
           </button>

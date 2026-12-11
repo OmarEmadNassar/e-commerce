@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { CartService } from '../../../core/services/cart.service';
 import { MatButtonModule } from '@angular/material/button';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-login',
@@ -14,6 +15,7 @@ export class LoginComponent {
   private readonly authService = inject(AuthService);
   private readonly cartService = inject(CartService);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   readonly isLoading = signal<boolean>(false);
   readonly errorMessage = signal<string>('');
@@ -46,11 +48,14 @@ export class LoginComponent {
     this.authService.login(credentials).subscribe({
       next: () => {
         this.isLoading.set(false);
+        this.toastService.show('Welcome back!');
         this.cartService.syncGuestCartToBackend();
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.errorMessage.set(err.error?.message || 'Invalid email or password.');
+        const message = err.error?.message || 'Invalid email or password.';
+        this.errorMessage.set(message);
+        this.toastService.show(message, 'error');
       }
     });
   }

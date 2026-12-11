@@ -4,11 +4,20 @@
     aria-live="polite"
     class="pointer-events-none fixed inset-x-0 top-3 z-[200] flex justify-center px-4"
   >
-    <span class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-lg">
+    <span
+      class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-lg"
+    >
       <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
       Loading page...
     </span>
   </div>
 }
+<ngx-spinner
+  type="square-jelly-box.css"
+  bdColor="rgba(0, 0, 0, 0.25)"
+  color="#059669"
+  size="medium"
+  aria-label="Loading"
+/>
 <router-outlet />
 <app-toast-container />

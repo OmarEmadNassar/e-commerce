@@ -1,7 +1,7 @@
-import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, input, OnChanges, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { concatMap, finalize, from } from 'rxjs';
+import { concatMap, finalize, from, Subscription } from 'rxjs';
 import { Product } from '../../../core/models/product.interface';
 import { CartService } from '../../../core/services/cart.service';
 import { ProductsService } from '../../../core/services/products.service';
@@ -14,7 +14,7 @@ import { ToastService } from '../../../core/services/toast.service';
   imports: [DecimalPipe, RouterLink, ProductCardComponent],
   templateUrl: './product-details.component.html'
 })
-export class ProductDetailsComponent implements OnInit {
+export class ProductDetailsComponent implements OnChanges {
   readonly id = input.required<string>();
 
   private readonly productsService = inject(ProductsService);
@@ -22,6 +22,7 @@ export class ProductDetailsComponent implements OnInit {
   private readonly wishlistService = inject(WishlistService);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
+  private productRequest = new Subscription();
 
   readonly product = signal<Product | null>(null);
   readonly relatedProducts = signal<Product[]>([]);
@@ -97,19 +98,21 @@ export class ProductDetailsComponent implements OnInit {
     return 0;
   });
 
-  ngOnInit(): void {
-    this.loadProductDetails();
+  ngOnChanges(): void {
+    this.productRequest.unsubscribe();
+    this.productRequest = new Subscription();
+    this.loadProductDetails(this.id(), this.productRequest);
   }
 
-  loadProductDetails(): void {
+  loadProductDetails(prodId: string, subscriptions: Subscription): void {
     this.isLoading.set(true);
-    const prodId = this.id();
     this.quantity.set(1);
     this.product.set(null);
+    this.activeImage.set('');
     this.relatedProducts.set([]);
     this.isRelatedProductsLoading.set(false);
 
-    this.productsService.getProductById(prodId).subscribe({
+    subscriptions.add(this.productsService.getProductById(prodId).subscribe({
       next: (res) => {
         const prod = res.data;
         this.product.set(prod);
@@ -119,7 +122,7 @@ export class ProductDetailsComponent implements OnInit {
         // Fetch related products in the same category
         if (prod.category?._id) {
           this.isRelatedProductsLoading.set(true);
-          this.productsService.getProducts(1, 10, prod.category._id).subscribe({
+          subscriptions.add(this.productsService.getProducts(1, 10, prod.category._id).subscribe({
             next: (relRes) => {
               const filtered = (relRes.data || []).filter(
                 (p) => (p._id || p.id) !== prodId
@@ -128,13 +131,13 @@ export class ProductDetailsComponent implements OnInit {
               this.isRelatedProductsLoading.set(false);
             },
             error: () => this.isRelatedProductsLoading.set(false)
-          });
+          }));
         }
       },
       error: () => {
         this.isLoading.set(false);
       }
-    });
+    }));
   }
 
   handleAddToCart(prod: Product): void {
@@ -202,13 +205,31 @@ export class ProductDetailsComponent implements OnInit {
     this.isWishlistLoading.set(true);
     if (this.isInWishlist()) {
       this.wishlistService.removeFromWishlist(id).subscribe({
-        next: () => this.isWishlistLoading.set(false),
-        error: () => this.isWishlistLoading.set(false)
+        next: () => {
+          this.isWishlistLoading.set(false);
+          this.toastService.show('Item removed from wishlist.');
+        },
+        error: (error) => {
+          this.isWishlistLoading.set(false);
+          this.toastService.show(
+            error.error?.message || 'We could not remove this item from your wishlist.',
+            'error'
+          );
+        }
       });
     } else {
       this.wishlistService.addToWishlist(id).subscribe({
-        next: () => this.isWishlistLoading.set(false),
-        error: () => this.isWishlistLoading.set(false)
+        next: () => {
+          this.isWishlistLoading.set(false);
+          this.toastService.show('Item added to wishlist.');
+        },
+        error: (error) => {
+          this.isWishlistLoading.set(false);
+          this.toastService.show(
+            error.error?.message || 'We could not add this item to your wishlist.',
+            'error'
+          );
+        }
       });
     }
   }

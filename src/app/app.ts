@@ -11,9 +11,10 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { register } from 'swiper/element/bundle';
 import { ToastContainerComponent } from './shared/components/toast-container/toast-container.component';
+import { NgxSpinnerComponent } from 'ngx-spinner';
 
 @Component({
-  imports: [RouterOutlet, ToastContainerComponent],
+  imports: [RouterOutlet, ToastContainerComponent, NgxSpinnerComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
