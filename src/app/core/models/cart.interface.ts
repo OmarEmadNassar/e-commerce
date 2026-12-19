@@ -1,6 +1,7 @@
 export interface CartProduct {
   _id: string;
   id?: string;
+  sku?: string;
   title: string;
   imageCover: string;
   category?: {

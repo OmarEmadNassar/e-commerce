@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Product } from '../../../core/models/product.interface';
+import { formatProductSku } from '../../../core/utils/product-sku';
 import { CartService } from '../../../core/services/cart.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
@@ -13,6 +14,9 @@ import { MatCardModule } from '@angular/material/card';
 })
 export class ProductCardComponent {
   readonly product = input.required<Product>();
+  readonly sku = computed(() =>
+    formatProductSku(this.product()._id || this.product().id)
+  );
 
   private readonly cartService = inject(CartService);
   private readonly wishlistService = inject(WishlistService);
@@ -53,12 +57,12 @@ export class ProductCardComponent {
       next: () => {
         this.isAddingToCart.set(false);
         this.justAdded.set(true);
-        this.toastService.show('Item added to cart!');
+        this.toastService.show('Item added to\' cart!');
         setTimeout(() => this.justAdded.set(false), 2000);
       },
       error: () => {
         this.isAddingToCart.set(false);
-        this.toastService.show('Could not add item to cart', 'error');
+        this.toastService.show('Couldn\'t add item to cart', 'error');
       }
     });
   }

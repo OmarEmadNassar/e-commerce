@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { CartData, CartItem } from '../../core/models/cart.interface';
+import { formatProductSku } from '../../core/utils/product-sku';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { MatButtonModule } from '@angular/material/button';
@@ -174,6 +175,10 @@ export class CartComponent implements OnInit {
 
   isRemovingProduct(productId: string): boolean {
     return this.removingProductIds().includes(productId);
+  }
+
+  productSku(productId: string | undefined): string {
+    return formatProductSku(productId);
   }
 
   private finishProductAction(action: 'update' | 'remove', productId: string): void {

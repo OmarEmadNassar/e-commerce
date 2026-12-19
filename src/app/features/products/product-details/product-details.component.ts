@@ -3,6 +3,7 @@ import { DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { concatMap, finalize, from, Subscription } from 'rxjs';
 import { Product } from '../../../core/models/product.interface';
+import { formatProductSku } from '../../../core/utils/product-sku';
 import { CartService } from '../../../core/services/cart.service';
 import { ProductsService } from '../../../core/services/products.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
@@ -25,6 +26,10 @@ export class ProductDetailsComponent implements OnChanges {
   private productRequest = new Subscription();
 
   readonly product = signal<Product | null>(null);
+  readonly sku = computed(() => {
+    const product = this.product();
+    return formatProductSku(product?._id || product?.id);
+  });
   readonly relatedProducts = signal<Product[]>([]);
   readonly isRelatedProductsLoading = signal(false);
   readonly activeImage = signal<string>('');

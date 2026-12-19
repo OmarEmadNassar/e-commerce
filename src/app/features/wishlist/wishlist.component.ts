@@ -1,14 +1,14 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Product } from '../../core/models/product.interface';
+import { formatProductSku } from '../../core/utils/product-sku';
 import { CartService } from '../../core/services/cart.service';
 import { WishlistService } from '../../core/services/wishlist.service';
-import { MatButtonModule } from '@angular/material/button';
 import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-wishlist',
-  imports: [RouterLink, MatButtonModule],
+  imports: [RouterLink],
   templateUrl: './wishlist.component.html'
 })
 export class WishlistComponent implements OnInit {
@@ -19,6 +19,7 @@ export class WishlistComponent implements OnInit {
   readonly wishlistItems = signal<Product[]>([]);
   readonly isLoading = signal<boolean>(true);
   readonly movingProductIds = signal<string[]>([]);
+  readonly addedToCartProductIds = signal<string[]>([]);
   readonly removingProductIds = signal<string[]>([]);
   readonly errorMessage = signal('');
 
@@ -51,25 +52,11 @@ export class WishlistComponent implements OnInit {
     this.movingProductIds.update((ids) => [...ids, productId]);
     this.cartService.addToCart(prod).subscribe({
       next: () => {
-        this.wishlistService.removeFromWishlist(productId).subscribe({
-          next: () => {
-            this.wishlistItems.set(
-              this.wishlistItems().filter((item) => (item._id || item.id) !== productId)
-            );
-            this.finishMovingToCart(productId);
-            this.toastService.show('Item moved to cart and removed from wishlist.');
-          },
-          error: (error) => {
-            const detail = error.error?.message;
-            const message =
-              detail
-                ? `Added to cart, but could not remove this item from your wishlist: ${detail}`
-                : 'Added to cart, but could not remove this item from your wishlist.';
-            this.errorMessage.set(message);
-            this.toastService.show(message, 'error');
-            this.finishMovingToCart(productId);
-          }
-        });
+        this.addedToCartProductIds.update((ids) =>
+          ids.includes(productId) ? ids : [...ids, productId]
+        );
+        this.finishMovingToCart(productId);
+        this.toastService.show('Item added to cart.');
       },
       error: (error) => {
         const message = error.error?.message || 'We could not add this item to your cart.';
@@ -108,8 +95,21 @@ export class WishlistComponent implements OnInit {
     return this.movingProductIds().includes(productId);
   }
 
+  isInCart(productId: string): boolean {
+    return (
+      this.addedToCartProductIds().includes(productId) ||
+      !!this.cartService.cartData()?.products.some(
+        (item) => (item.product._id || item.product.id) === productId
+      )
+    );
+  }
+
   isRemoving(productId: string): boolean {
     return this.removingProductIds().includes(productId);
+  }
+
+  productSku(productId: string | undefined): string {
+    return formatProductSku(productId);
   }
 
   private finishMovingToCart(productId: string): void {

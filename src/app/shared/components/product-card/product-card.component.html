@@ -67,6 +67,9 @@
             {{ product().title }}
           </h3>
         </a>
+        @if (sku()) {
+          <p class="mt-1 text-xs text-gray-500">SKU: {{ sku() }}</p>
+        }
 
         <!-- Rating Stars -->
         <div class="flex items-center gap-2 mt-2 text-xs">

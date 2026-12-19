@@ -78,6 +78,9 @@
 
         <div class="space-y-3">
           <h1 class="text-2xl font-bold leading-tight text-gray-900 sm:text-3xl">{{ prod.title }}</h1>
+          @if (sku()) {
+            <p class="text-sm text-gray-500">SKU: {{ sku() }}</p>
+          }
           <button type="button" (click)="activeTab.set('reviews')" class="flex items-center gap-2 text-sm text-gray-600">
             <span class="flex gap-0.5 text-amber-400">
               @for (star of [1, 2, 3, 4, 5]; track star) {

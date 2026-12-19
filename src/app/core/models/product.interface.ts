@@ -5,6 +5,7 @@ export type { PaginationMetadata };
 export interface Product {
   _id: string;
   id?: string;
+  sku?: string;
   title: string;
   slug: string;
   description: string;

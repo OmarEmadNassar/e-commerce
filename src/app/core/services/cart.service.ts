@@ -14,12 +14,12 @@ export class CartService {
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
   private readonly platformId = inject(PLATFORM_ID);
-  private readonly apiUrl = `${environment.apiUrl}/cart`;
+  private readonly apiUrl = `${environment.baseUrl}/api/v2/cart`;
 
   readonly cartCount = signal<number>(0);
   readonly cartId = signal<string>('');
   readonly cartData = signal<CartData | null>(null);
-  private readonly couponApiUrl = `${environment.baseUrl}/api/v2/cart/applyCoupon`;
+  private readonly couponApiUrl = `${this.apiUrl}/applyCoupon`;
 
   constructor() {
     this.initCart();
@@ -119,6 +119,7 @@ export class CartService {
           : {
               _id: productOrId._id || productOrId.id || '',
               title: productOrId.title,
+              sku: productOrId.sku,
               imageCover: productOrId.imageCover,
               category: productOrId.category,
               ratingsAverage: productOrId.ratingsAverage
@@ -157,7 +158,7 @@ export class CartService {
       return this.http.put<CartResponse>(`${this.apiUrl}/${productId}`, { count }).pipe(
         tap((res) => {
           this.cartCount.set(res.numOfCartItems || 0);
-          this.cartData.set(res.data);
+          this.cartData.set(res.data) ;
         })
       );
     } else {
