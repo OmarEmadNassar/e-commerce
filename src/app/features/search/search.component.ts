@@ -11,6 +11,7 @@ import { CategoriesService } from '../../core/services/categories.service';
 import { ProductsService } from '../../core/services/products.service';
 import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
 import { ToastService } from '../../core/services/toast.service';
+import { getProductSkus } from '../../core/utils/product-sku';
 
 @Component({
   selector: 'app-search',
@@ -61,7 +62,8 @@ export class SearchComponent implements OnInit {
         const catName = (p.category?.name || '').toLowerCase();
         const brandName = (p.brand?.name || '').toLowerCase();
         const desc = (p.description || '').toLowerCase();
-        const combined = `${title} ${catName} ${brandName} ${desc}`;
+        const sku = getProductSkus(p).join(' ').toLowerCase();
+        const combined = `${title} ${catName} ${brandName} ${desc} ${sku}`;
 
         // Match if all or any key terms appear
         return terms.every((term) => combined.includes(term)) || title.includes(q);

@@ -7,9 +7,9 @@ export interface User {
 }
 
 export interface UpdateUserPayload {
-  name: string;
-  email: string;
-  phone: string;
+  name?: string;
+  email?: string;
+  phone?: string;
 }
 
 export interface UserResponse {

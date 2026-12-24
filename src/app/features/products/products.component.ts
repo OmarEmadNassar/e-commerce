@@ -7,6 +7,7 @@ import { CategoriesService } from '../../core/services/categories.service';
 import { ProductsService } from '../../core/services/products.service';
 import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
 import { MatButtonModule } from '@angular/material/button';
+import { getProductSkus } from '../../core/utils/product-sku';
 
 @Component({
   selector: 'app-products',
@@ -106,7 +107,8 @@ export class ProductsComponent implements OnInit {
     if (query) {
       list = list.filter((p) =>
         p.title.toLowerCase().includes(query) ||
-        p.category?.name.toLowerCase().includes(query)
+        p.category?.name.toLowerCase().includes(query) ||
+        getProductSkus(p).some((sku) => sku.toLowerCase().includes(query))
       );
     }
 

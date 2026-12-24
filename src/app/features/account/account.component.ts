@@ -7,6 +7,7 @@ import { Address } from '../../core/models/address.interface';
 import { AuthService } from '../../core/services/auth.service';
 import { AddressesService } from '../../core/services/addresses.service';
 import { ToastService } from '../../core/services/toast.service';
+import { EditableProfile, getProfileUpdatePayload } from '../../core/utils/profile-update';
 
 function passwordMatchValidator(group: AbstractControl) {
   const password = group.get('password')?.value;
@@ -44,6 +45,7 @@ export class AccountComponent implements OnInit {
   readonly showCurrentPassword = signal(false);
   readonly showNewPassword = signal(false);
   readonly showConfirmPassword = signal(false);
+  private readonly savedProfile = signal<EditableProfile | null>(null);
 
   readonly addressForm = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -105,6 +107,11 @@ export class AccountComponent implements OnInit {
           email: user.email,
           phone: user.phone ?? ''
         });
+        this.savedProfile.set({
+          name: user.name,
+          email: user.email,
+          phone: user.phone ?? ''
+        });
       },
       error: (error) => {
         this.profileLoadErrorMessage.set(
@@ -122,15 +129,24 @@ export class AccountComponent implements OnInit {
       return;
     }
 
-    this.isSavingProfile.set(true);
     this.profileErrorMessage.set('');
     const formValue = this.profileForm.getRawValue();
-    const payload = {
+    const profile = {
       name: formValue.name.trim(),
       email: formValue.email.trim(),
       phone: formValue.phone.trim()
     };
+    const originalProfile = this.savedProfile();
+    const payload = originalProfile
+      ? getProfileUpdatePayload(profile, originalProfile)
+      : profile;
 
+    if (Object.keys(payload).length === 0) {
+      this.toastService.show('No account information changes to save.');
+      return;
+    }
+
+    this.isSavingProfile.set(true);
     this.authService.updateMe(payload).pipe(
       timeout({ first: 15000 }),
       finalize(() => this.isSavingProfile.set(false))
@@ -144,9 +160,14 @@ export class AccountComponent implements OnInit {
           return;
         }
         this.profileForm.patchValue({
-          name: user.name,
-          email: user.email,
-          phone: user.phone ?? ''
+          name: user.name ?? profile.name,
+          email: user.email ?? profile.email,
+          phone: user.phone ?? profile.phone
+        });
+        this.savedProfile.set({
+          name: user.name ?? profile.name,
+          email: user.email ?? profile.email,
+          phone: user.phone ?? profile.phone
         });
         this.toastService.show('Account information updated successfully.');
       },

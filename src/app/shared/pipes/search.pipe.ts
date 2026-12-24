@@ -1,5 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { Product } from '../../core/models/product.interface';
+import { getProductSkus } from '../../core/utils/product-sku';
 
 @Pipe({
   name: 'search',
@@ -13,7 +14,8 @@ export class SearchPipe implements PipeTransform {
     const normalized = term.toLowerCase().trim();
     return products.filter((product) =>
       product.title.toLowerCase().includes(normalized) ||
-      product.category?.name.toLowerCase().includes(normalized)
+      product.category?.name.toLowerCase().includes(normalized) ||
+      getProductSkus(product).some((sku) => sku.toLowerCase().includes(normalized))
     );
   }
 }
